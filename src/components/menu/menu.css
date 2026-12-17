@@ -105,3 +105,6 @@
 .pads span small { font-size: 9px; color: var(--dim); }
 .pads span.on { background: var(--yellow); border-color: var(--yellow); color: #000; }
 .pads span.on small { color: #000; }
+
+/* "default" next to the clips that come with the page */
+.cliprow .tag { margin-left: 8px; font: 9px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }

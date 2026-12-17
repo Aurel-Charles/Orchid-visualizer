@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useSettings } from './store/settings.js';
 import useShortcuts from './hooks/useShortcuts.js';
 import { initMidi } from './engine/midi.js';
+import { loadDefaultClips } from './engine/clips.js';
 import Background, { pageColor } from './components/background/Background.jsx';
 import Screen from './components/Screen.jsx';
 import Corner from './components/Corner.jsx';
@@ -17,7 +18,7 @@ export default function App() {
   const [aligning, setAligning] = useState(false);    // Background ▸ Photo ▸ See through to align
 
   useShortcuts({ setMenuOpen, setClean, setDragging });
-  useEffect(() => { initMidi(); }, []);              // look for Orchid once, when the page opens
+  useEffect(() => { initMidi(); loadDefaultClips(); }, []);   // once, when the page opens: look for Orchid, load the default clips
 
   const classes = ['app',
     s.theme === 'N20' && 'n20',

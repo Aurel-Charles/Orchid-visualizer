@@ -49,6 +49,7 @@ Chaque image à l'écran se fait en 3 étapes (`src/engine/screen/render.js`) :
 
 ```
 index.html                    la page vide où React s'installe (+ les polices)
+public/                       copié tel quel dans le site : clips/ (vidéos par défaut), robots.txt, _headers
 vite.config.js                réglages de Vite (build en un seul fichier)
 package.json                  le nom du projet, ses commandes et ses dépendances
 

@@ -1,0 +1,3 @@
+# Netlify: tells search engines not to list any page of the site (for now)
+/*
+  X-Robots-Tag: noindex, nofollow

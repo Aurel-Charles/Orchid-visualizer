@@ -1,6 +1,6 @@
 // Bliss: your clips (videos, photos, the webcam) and the rotation with the built-in motifs.
 import { S } from './state.js';
-import { settings } from '../store/settings.js';
+import { settings, touch } from '../store/settings.js';
 import { clipStore } from '../store/live.js';
 import { log } from './log.js';
 import { readLum } from './screen/picture.js';
@@ -12,17 +12,49 @@ const bin = document.createElement('div');
 bin.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:0.01;pointer-events:none';
 document.body.appendChild(bin);
 
+// Default clips (public/clips/, filmed by Aurel; metadata and sound removed). They load from the site,
+// so they work on Netlify and with npm run dev, but not in a page opened from disk (Chrome then forbids
+// reading their pixels). Unticking or removing one is remembered.
+export const DEFAULT_CLIPS = [['clips/vinyl.mp4', 'Vinyl'], ['clips/orchid.mp4', 'Orchid'], ['clips/garden.mp4', 'Garden']];
+
+function newVideo(src, label) {
+  const v = document.createElement('video');
+  Object.assign(v, { src, muted: true, loop: true, playsInline: true, preload: 'auto' });
+  v.style.width = '2px'; v.style.height = '2px';
+  v.onerror = () => log(`! clip ${label} can't be read by Chrome`);
+  bin.appendChild(v);
+  return v;
+}
+
+export function loadDefaultClips() {
+  if (location.protocol === 'file:') { log('Default clips: only on the website or with npm run dev'); return; }
+  const removed = settings.defaultRemoved || [], off = settings.defaultOff || [];
+  const missing = DEFAULT_CLIPS.filter(([, name]) => !removed.includes(name) && !S.clips.some(c => c.builtin && c.name === name));
+  // defaults go first in the list, in their own order
+  const added = missing.map(([src, name]) => ({ kind: 'video', el: newVideo(src, name), name, on: !off.includes(name), builtin: true }));
+  if (!added.length) return;
+  const cur = S.clips[S.clipIndex];
+  S.clips.splice(0, 0, ...added);
+  S.clips.sort((a, b) => (b.builtin ? 1 : 0) - (a.builtin ? 1 : 0));
+  S.clipIndex = cur ? S.clips.indexOf(cur) : -1;
+  clipStore.bump();
+}
+
+export function restoreDefaultClips() { settings.defaultRemoved = []; touch(); loadDefaultClips(); }
+
+// remember the default clips you untick or remove
+function rememberDefault(c, key, yes) {
+  if (!c.builtin) return;
+  const set = new Set(settings[key] || []);
+  if (yes) set.add(c.name); else set.delete(c.name);
+  settings[key] = [...set]; touch();
+}
+
 export function addFiles(list) {
   for (const f of list) {
     const url = URL.createObjectURL(f);
     if (f.type.startsWith('video/')) {
-      const v = document.createElement('video');
-      Object.assign(v, { src: url, muted: true, loop: true, playsInline: true, preload: 'auto' });
-      v.style.width = '2px'; v.style.height = '2px';
-      const n = S.clips.length + 1;
-      v.onerror = () => log(`! clip ${n} (${f.name}) can't be read by Chrome`);
-      bin.appendChild(v);
-      S.clips.push({ kind: 'video', el: v, name: f.name, on: true });
+      S.clips.push({ kind: 'video', el: newVideo(url, `${S.clips.length + 1} (${f.name})`), name: f.name, on: true });
     } else if (f.type.startsWith('image/')) {
       const im = new Image(); im.src = url; S.clips.push({ kind: 'image', el: im, name: f.name, on: true });
     }
@@ -78,7 +110,7 @@ export function sampleClip(c) {
 
 export function tickClip(i, on) {
   const c = S.clips[i]; if (!c) return;
-  c.on = on;
+  c.on = on; rememberDefault(c, 'defaultOff', !on);
   if (!on && c === current()) { stopClip(); S.clipShown = false; }
   clipStore.bump();
 }
@@ -86,13 +118,14 @@ export function tickClip(i, on) {
 export function removeClip(i) {
   const c = S.clips[i]; if (!c) return;
   if (c.kind === 'cam') { setCam(false); return; }
+  rememberDefault(c, 'defaultRemoved', true);
   if (c === current()) { stopClip(); S.clipShown = false; S.clipIndex = -1; } else if (S.clipIndex > i) S.clipIndex--;
   c.el.remove && c.el.remove(); S.clips.splice(i, 1);
   clipStore.bump();
 }
 
 export function removeAllClips() {
-  S.clips.forEach(c => { c.stream && c.stream.getTracks().forEach(tr => tr.stop()); c.el.remove && c.el.remove(); });
+  S.clips.forEach(c => { rememberDefault(c, 'defaultRemoved', true); c.stream && c.stream.getTracks().forEach(tr => tr.stop()); c.el.remove && c.el.remove(); });
   S.clips.length = 0; S.clipIndex = -1; S.clipShown = false;
   clipStore.bump();
 }

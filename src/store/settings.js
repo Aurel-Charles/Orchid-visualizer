@@ -18,6 +18,7 @@ export const settings = {
   thr: 0,                   // Contrast of the clips (−30…30)
   mirror: true,             // webcam seen like a mirror
   motifOff: [],             // motifs you unticked
+  defaultOff: [], defaultRemoved: [],   // default clips you unticked / removed
   theme: 'Mono',            // look: 'Mono' (shown as ORC-1), 'N20', 'Custom' (COLOR), 'Original'
   pixColor: '#9ec2ff',      // COLOR look
   shape: 'square',          // 'square' | 'tv' | 'computer'
