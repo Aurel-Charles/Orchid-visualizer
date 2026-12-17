@@ -97,3 +97,11 @@
 .mfoot { padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 14px; }
 .mfoot .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .keys { margin: 0; font: 10px/1.9 var(--mono); color: var(--mute); letter-spacing: .04em; text-transform: uppercase; }
+
+/* Computer keyboard: Orchid's 8 buttons, lit while their number key is held */
+.pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pads span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 30px; border: 1px solid var(--line2);
+  border-radius: 8px; font: 500 11px var(--mono); letter-spacing: .04em; color: var(--fg); }
+.pads span small { font-size: 9px; color: var(--dim); }
+.pads span.on { background: var(--yellow); border-color: var(--yellow); color: #000; }
+.pads span.on small { color: #000; }

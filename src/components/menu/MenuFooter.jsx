@@ -12,7 +12,7 @@ export default function MenuFooter() {
         <button className="pill tall" onClick={toggleDemo}>{demo ? 'Stop demo' : 'Demo'}</button>
         <button className="pill solid tall" onClick={toggleFullscreen}>Fullscreen</button>
       </div>
-      <p className="keys">Esc close · Enter fullscreen · Space hide all · Tab chord / bliss<br />No Orchid: A–K major, Shift minor</p>
+      <p className="keys">Esc close · Enter fullscreen · Space hide all · Tab chord / bliss<br />No Orchid: play with the computer keyboard (see Computer keyboard)</p>
     </footer>
   );
 }

@@ -6,6 +6,7 @@ import BlissSection from './BlissSection.jsx';
 import LookSection from './LookSection.jsx';
 import BackgroundSection from './BackgroundSection.jsx';
 import CctvSection from './CctvSection.jsx';
+import KeyboardSection from './KeyboardSection.jsx';
 import MidiSection from './MidiSection.jsx';
 import MenuFooter from './MenuFooter.jsx';
 import './menu.css';
@@ -32,6 +33,7 @@ export default function Menu({ onClose, aligning, setAligning }) {
       <LookSection />
       <BackgroundSection aligning={aligning} setAligning={setAligning} />
       <CctvSection />
+      <KeyboardSection />
       <MidiSection />
       <MenuFooter />
     </aside>

@@ -28,6 +28,8 @@ export const settings = {
   bgSrc: 'webcam', bgDim: 40, bgBlur: 0,
   photoZoom: 400, photoX: 0, photoY: 0, noBezel: 'off',
   cctvOn: 'on', cctvMute: {}, cctv: { ...CCTV_DEFAULT },
+  kbd: 'on',                // computer keyboard plays notes, like a DAW
+  kbdLayout: '',            // 'qwerty' | 'azerty' ('' = guessed from your Mac the first time)
   folds: { midi: false },   // which menu sections are folded
 };
 

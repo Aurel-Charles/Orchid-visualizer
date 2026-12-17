@@ -69,6 +69,7 @@ src/
     clips.js                  vidéos, photos, webcam, et la rotation clips + motifs
     actions.js                ce que font certains boutons du menu (mode, relâchement, taille…)
     midi.js                   trouver Orchid et écouter ses messages
+    keyboard.js               le clavier d'ordinateur comme Orchid V : 1–8 = boutons d'accord, lettres = notes
     log.js                    le journal MIDI du menu
     demo.js                   le bouton Demo
     screen/
@@ -102,11 +103,12 @@ src/
       LookSection.jsx         vues, cadre, pixels, bruit
       BackgroundSection.jsx   le fond
       CctvSection.jsx         les curseurs de l'effet CCTV
+      KeyboardSection.jsx     clavier d'ordinateur : on/off, QWERTY/AZERTY, octave, vélocité
       MidiSection.jsx         entrée MIDI et journal
       MenuFooter.jsx          Demo, Fullscreen, raccourcis
 
   hooks/
-    useShortcuts.js           raccourcis clavier, clavier d'ordinateur comme synthé, glisser-déposer
+    useShortcuts.js           raccourcis clavier (Entrée, Espace, Tab, Échap), touches → piano, glisser-déposer
   styles/
     base.css                  couleurs, polices, boîte de l'écran, fond, coin
 ```

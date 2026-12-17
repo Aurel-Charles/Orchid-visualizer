@@ -6,7 +6,7 @@ import { NAMES } from './chords.js';
 import { noteOn, noteOff, allOff } from './notes.js';
 
 let access = null, port = null;
-const NN = n => NAMES[n % 12] + (Math.floor(n / 12) - 1);     // 60 → "C4"
+const NN = n => NAMES[n % 12] + (Math.floor(n / 12) - 2);     // 60 → "C3" (middle C, like Ableton and Orchid V)
 
 export function onMessage(e) {
   const [st, d1, d2] = e.data, type = st & 0xf0, ch = (st & 0x0f) + 1;
