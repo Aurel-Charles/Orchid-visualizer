@@ -1,0 +1,65 @@
+/* TV and Computer frames: original 80s designs (no brand). Square is the base: the screen box (.bezel)
+   keeps the same size and place in every mode; TV and Computer only add a frame drawn AROUND it,
+   and turn the box into the tube's dark recess. */
+/* fake 80s TV (an original design, no brand): wood-grain shell, plastic face, side control panel */
+/* TV / Computer: no border of our own, the tube sits straight in the frame's opening
+   (the box loses its padding evenly, so the screen stays exactly where it is) */
+.app.tv .bezel, .app.pc .bezel { padding: 0; background: #0f100f; box-shadow: none; border-radius: var(--tubeR, 24px); }
+.app.pc .bezel { background: #262928; }                  /* dark grey glass, as on the old monitors */
+.app.tv canvas#screen, .app.pc canvas#screen { border-radius: var(--tubeR, 24px); }
+/* the recess: a sloped plastic edge around the opening, shadowed at the top, catching light at the bottom */
+.app.tv .bezel::before, .app.pc .bezel::before { content: ""; position: absolute; inset: -1.9vmin; z-index: -1; pointer-events: none;
+  border: 1.9vmin solid; border-radius: calc(var(--tubeR, 24px) + 1.9vmin); }
+.app.pc .bezel::before { border-color: #a1957a #c9bfa3 #e0d8c3 #d5cbb1;
+  box-shadow: inset 0 0 0 1px rgba(70,58,35,.5), 0 0 0 1px rgba(255,255,255,.4); }
+.app.tv .bezel::before { border-color: #0f0e0d #2b2926 #403d39 #34312d;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.07); }
+/* shadow that the top and left of the opening cast onto the glass (drawn over the picture) */
+.app.tv .bezel::after, .app.pc .bezel::after { content: ""; position: absolute; inset: 0; border-radius: var(--tubeR, 24px); pointer-events: none;
+  box-shadow: inset 0 1.3vmin 1.5vmin -0.5vmin rgba(0,0,0,.6), inset 0.9vmin 0 1.1vmin -0.6vmin rgba(0,0,0,.3), inset 0 0 0 1px rgba(0,0,0,.65); }
+.app.tv .tvframe { display: block; top: -7vmin; bottom: -8vmin; left: -7vmin; right: -26vmin; padding: 2.4vmin; border-radius: 3.6vmin;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 18%, rgba(0,0,0,0) 70%, rgba(0,0,0,.45)),
+    repeating-linear-gradient(91deg, rgba(0,0,0,.18) 0 2px, rgba(0,0,0,0) 2px 9px, rgba(255,220,170,.06) 9px 11px, rgba(0,0,0,0) 11px 23px),
+    repeating-linear-gradient(89.3deg, rgba(40,20,5,.35) 0 1px, rgba(0,0,0,0) 1px 37px),
+    linear-gradient(90deg, #5b3a21, #6d4628 30%, #5a381f 55%, #6a4426 80%, #573620);
+  box-shadow: inset 0 0 0 1px rgba(255,235,200,.12), inset 0 0 0 0.5vmin rgba(0,0,0,.25), 0 2vmin 0 -0.6vmin #1d130b, 0 30px 80px rgba(0,0,0,.75); }
+.tvface { position: absolute; inset: 2.4vmin; border-radius: 2.2vmin; background: linear-gradient(180deg, #34322f, #22211f 55%, #1a1918);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -0.6vmin 1.4vmin rgba(0,0,0,.6), 0 0 0 1px #0e0d0c; }
+.tvpanel { position: absolute; top: 6vmin; bottom: 6vmin; right: 5.4vmin; width: 15vmin;
+  display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+.tvch { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0.8vmin 1.2vmin; border-radius: 0.6vmin;
+  background: #0a0505; box-shadow: inset 0 0.3vmin 0.8vmin rgba(0,0,0,.9), 0 0 0 1px #3a3835; font: 1.4vmin var(--mono); color: #7a3a30; letter-spacing: .1em; }
+.tvch b { font: 500 3.2vmin var(--mono); color: #ff3b24; text-shadow: 0 0 1vmin rgba(255,59,36,.7); letter-spacing: .05em; }
+.grille { width: 100%; flex: 1; min-height: 4vmin; border-radius: 0.8vmin;
+  background: repeating-linear-gradient(180deg, #0b0b0a 0 0.55vmin, #2b2a27 0.55vmin 0.95vmin); box-shadow: inset 0 0 0 1px #0c0c0b, inset 0 0.4vmin 0.8vmin rgba(0,0,0,.6); }
+.knob { position: relative; flex: none; width: 9vmin; height: 9vmin; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #1d1c1b 0 6deg, #2a2927 6deg 12deg);
+  box-shadow: 0 0.7vmin 1.4vmin rgba(0,0,0,.65), inset 0 0 0 0.4vmin #141312, 0 0 0 0.5vmin #3b3935; }
+.knob i { position: absolute; inset: 1.4vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8a8782, #4b4946 45%, #232220 75%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.knob i::after { content: ""; position: absolute; left: 50%; top: 0.5vmin; width: 0.45vmin; height: 2.2vmin; margin-left: -0.22vmin; border-radius: 0.3vmin; background: #e9e4d8; }
+.knob.small { width: 6.5vmin; height: 6.5vmin; transform: rotate(-35deg); }
+.knob.small i { inset: 1vmin; }
+.tvbtns { display: flex; gap: 0.8vmin; }
+.tvbtns i { width: 2.6vmin; height: 1.7vmin; border-radius: 0.3vmin; background: linear-gradient(180deg, #d9d6cf, #8f8c86); box-shadow: 0 0.3vmin 0 #3a3835, inset 0 1px 0 rgba(255,255,255,.6); }
+.power { display: flex; align-items: center; gap: 0.8vmin; font: 1.2vmin var(--mono); color: #8d8a84; letter-spacing: .14em; }
+.led { width: 1vmin; height: 1vmin; border-radius: 50%; background: #ff3b24; box-shadow: 0 0 1vmin #ff3b24; }
+
+/* fake 80s computer monitor (an original design, no brand): beige case, chin with controls, tilt stand */
+.app.pc .pcframe { display: block; top: -6.2vmin; bottom: -13.5vmin; left: -6.2vmin; right: -6.2vmin; border-radius: 3.6vmin 3.6vmin 2.2vmin 2.2vmin;
+  background: linear-gradient(180deg, #e2d9c2, #d3c8ab 40%, #c6ba9a);
+  box-shadow: inset 0 0.3vmin 0 rgba(255,255,255,.6), inset 0 -0.5vmin 0 rgba(0,0,0,.12), inset 0.4vmin 0 0 rgba(255,255,255,.25), inset -0.4vmin 0 0 rgba(0,0,0,.08),
+    0 0 0 1px #a4977a, 0 30px 80px rgba(0,0,0,.7); }
+.pcchin { position: absolute; left: 6.2vmin; right: 6.2vmin; bottom: 0.6vmin; height: 10.4vmin; display: flex; align-items: center; gap: 2.4vmin; }
+.pclabel { font: 600 1.3vmin var(--sans); letter-spacing: .32em; color: #8d8165; text-shadow: 0 1px 0 rgba(255,255,255,.5); white-space: nowrap; }
+.pcvents { flex: 1; height: 2.4vmin; border-radius: 0.4vmin; opacity: .8;
+  background: repeating-linear-gradient(90deg, #9d9174 0 0.35vmin, rgba(0,0,0,0) 0.35vmin 1.1vmin);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.pcwheels { display: flex; gap: 1vmin; }
+.pcwheels i { width: 1.4vmin; height: 3.4vmin; border-radius: 0.5vmin; background: repeating-linear-gradient(180deg, #6f6650 0 0.25vmin, #a89c7d 0.25vmin 0.6vmin);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 0 0 0.3vmin #bdb193; }
+.pcpower { display: flex; align-items: center; gap: 1.2vmin; }
+.pcled { width: 0.9vmin; height: 0.9vmin; border-radius: 50%; background: #5dff5a; box-shadow: 0 0 1vmin #5dff5a; }
+.pcswitch { width: 3.6vmin; height: 2.6vmin; border-radius: 0.4vmin; background: linear-gradient(180deg, #e9e2cf, #bcb091);
+  box-shadow: 0 0.3vmin 0 #8f8367, inset 0 1px 0 rgba(255,255,255,.7), 0 0 0 1px #a4977a; }

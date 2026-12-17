@@ -1,0 +1,67 @@
+// The animation loop: 60 times a second, make the picture and draw it.
+//   1. the source picture: chord name (Chord mode), clip or motif (Bliss)  → S.lum, S.srcRGB
+//   2. the pixel screen: each pixel on or off (or its colour, ORIGINAL look) → S.lowC
+//   3. the tube on top (crt.js) → the canvas on the page
+import { S } from '../state.js';
+import { settings } from '../../store/settings.js';
+import { current, sampleClip } from '../clips.js';
+import { MOTIFS, motifOn, sampleGen } from '../motifs/index.js';
+import { sampleChord } from './chordText.js';
+import { curTheme } from './theme.js';
+import { setRes, resize } from './resolution.js';
+import { present } from './crt.js';
+
+// 4×4 ordered dithering (Bayer): turns greys into a regular pattern of on / off pixels (used by the motifs)
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+
+let frame = 0;
+
+function render() {
+  S.t += 1 / 60;
+  const { GW, GH, lum } = S, th = curTheme(), d = S.img.data;
+  let have = false, cut = 0.5, gen = false;
+  if (settings.mode === 'chord' && S.chordText && (S.lit || S.clipShown)) { sampleChord(S.chordText); have = true; }
+  // Bliss: show the clip or motif while notes are held, and after release in Keep / Hold
+  if (settings.mode === 'bliss' && (S.lit || S.clipShown)) {
+    const c = current();
+    if (c && c.on) {
+      have = sampleClip(c);
+      // threshold: the clip's average brightness (so dark and bright clips both show), + Contrast
+      if (have) { let m = 0; for (let i = 0; i < lum.length; i++) m += lum[i]; cut = Math.min(.8, Math.max(.2, m / lum.length)) + settings.thr / 100; }
+    } else if (S.genMode >= 0 && motifOn(MOTIFS[S.genMode])) { sampleGen(); have = true; gen = true; cut = -1; }   // motif: -1 → ordered dithering
+  }
+  const noiseAmt = Math.pow(settings.noise / 100, 2) * 0.5;   // curved: fine control on light noise
+  // ORIGINAL look: the clip or motif keeps its own colours, just made of big pixels
+  const original = settings.theme === 'Original' && have && (cut >= 0 || gen) && S.srcRGB && S.srcRGB.length === GW * GH * 4;
+  const src = S.srcRGB;
+  for (let y = 0; y < GH; y++) {
+    for (let x = 0; x < GW; x++) {
+      const i = y * GW + x, o = i * 4;
+      if (original) { d[o] = src[o]; d[o + 1] = src[o + 1]; d[o + 2] = src[o + 2]; d[o + 3] = 255; continue; }
+      let on = false;
+      if (have) {
+        const r = (Math.random() - 0.5) * noiseAmt;          // noise: edges fizz like Orchid V
+        on = cut < 0 ? lum[i] > .02 && lum[i] > BAYER[(y & 3) * 4 + (x & 3)] + r * .5 : lum[i] > cut + r;
+      }
+      const c = on ? th.on : th.off;
+      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+    }
+  }
+  S.lx.putImageData(S.img, 0, 0);
+  present();
+  frame = requestAnimationFrame(render);
+}
+
+// Called by <Screen> when the canvas appears on the page, and when it goes
+export function startScreen(canvas) {
+  S.screen = canvas;
+  setRes(settings.res);
+  addEventListener('resize', resize);
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(render);
+}
+
+export function stopScreen() {
+  cancelAnimationFrame(frame);
+  removeEventListener('resize', resize);
+}
