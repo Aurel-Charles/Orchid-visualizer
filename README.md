@@ -22,6 +22,8 @@ npm run build      # fabrique dist/index.html : un seul fichier, qui s'ouvre d'u
 
 ```bash
 npm test           # vérifie les noms d'accords et les courbes CCTV (fichiers *.test.js)
+npm run lint       # cherche les erreurs et le code inutilisé (ESLint)
+npm run format     # remet le code en forme, toujours de la même façon (Prettier)
 ```
 
 Tes réglages sont gardés dans le navigateur. La page construite (`dist/index.html`) et l'ancienne
@@ -56,6 +58,8 @@ index.html                    la page vide où React s'installe
 public/                       copié tel quel dans le site : clips/ (vidéos par défaut), robots.txt, _headers
 vite.config.js                réglages de Vite (build en un seul fichier)
 package.json                  le nom du projet, ses commandes et ses dépendances
+eslint.config.js              les règles d'ESLint (npm run lint)
+.prettierrc.json              la mise en forme du code (npm run format)
 
 src/
   main.jsx                    démarre React
