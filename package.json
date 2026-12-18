@@ -9,7 +9,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "format": "prettier --write src eslint.config.js vite.config.js",
+    "format:check": "prettier --check src eslint.config.js vite.config.js"
   },
   "dependencies": {
     "@fontsource/geist": "^5.3.1",
@@ -18,7 +21,13 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@vitejs/plugin-react": "^5.2.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
     "vite": "^7.3.8",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^4.1.12"
