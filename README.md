@@ -20,6 +20,10 @@ Pendant `npm run dev`, chaque fichier que tu modifies et enregistres se met à j
 npm run build      # fabrique dist/index.html : un seul fichier, qui s'ouvre d'un double-clic
 ```
 
+```bash
+npm test           # vérifie les noms d'accords et les courbes CCTV (fichiers *.test.js)
+```
+
 Tes réglages sont gardés dans le navigateur. La page construite (`dist/index.html`) et l'ancienne
 (`orchid-pixel-screen.html`) partagent les mêmes réglages. La page de `npm run dev` (adresse localhost)
 a les siens.
@@ -48,7 +52,7 @@ Chaque image à l'écran se fait en 3 étapes (`src/engine/screen/render.js`) :
 ## Les fichiers
 
 ```
-index.html                    la page vide où React s'installe (+ les polices)
+index.html                    la page vide où React s'installe
 public/                       copié tel quel dans le site : clips/ (vidéos par défaut), robots.txt, _headers
 vite.config.js                réglages de Vite (build en un seul fichier)
 package.json                  le nom du projet, ses commandes et ses dépendances
@@ -65,10 +69,11 @@ src/
 
   engine/                     le moteur (sans React)
     state.js                  S : l'état commun (taille de l'écran, notes tenues, clips, temps…)
-    chords.js                 les noms d'accords, notés comme sur Orchid
+    chords.js                 les noms d'accords, notés comme sur Orchid, et les notes de chaque bouton
+    chords.test.js            les tests des noms d'accords (npm test)
     notes.js                  notes reçues → nom d'accord, « nouvel accord », écran allumé / éteint
     clips.js                  vidéos, photos, webcam, et la rotation clips + motifs
-    actions.js                ce que font certains boutons du menu (mode, relâchement, taille…)
+    actions.js                ce que font certains boutons du menu (mode, relâchement, taille, ajout de clips…)
     midi.js                   trouver Orchid et écouter ses messages
     keyboard.js               le clavier d'ordinateur comme Orchid V : 1–8 = boutons d'accord, lettres = notes
     log.js                    le journal MIDI du menu
@@ -89,6 +94,7 @@ src/
       blobs.js … orchid.js    un fichier par motif
 
   components/                 l'interface React
+    ErrorBoundary.jsx         si une partie de l'interface plante : un message à sa place, pas une page blanche
     Screen.jsx                le canvas + démarrage du moteur
     Frames.jsx, frames.css    les cadres TV et Computer
     Corner.jsx                le voyant MIDI et le bouton du menu
@@ -111,6 +117,7 @@ src/
   hooks/
     useShortcuts.js           raccourcis clavier (Entrée, Espace, Tab, Échap), touches → piano, glisser-déposer
   styles/
+    fonts.css                 les polices Geist, servies avec la page (pas de Google Fonts)
     base.css                  couleurs, polices, boîte de l'écran, fond, coin
 ```
 
