@@ -4,7 +4,7 @@ import { S } from './state.js';
 import { settings, set, touch } from '../store/settings.js';
 import { clipStore } from '../store/live.js';
 import { hideScreen } from './notes.js';
-import { nextClip, stopClip } from './clips.js';
+import { nextClip, stopClip, addFiles, setCam, camOn } from './clips.js';
 import { setRes, resize } from './screen/resolution.js';
 import { MOTIFS } from './motifs/index.js';
 
@@ -15,6 +15,10 @@ export function setMode(m) {
   if (m !== 'bliss') stopClip();
   else if (S.lit) nextClip();
 }
+
+// Adding clips or turning the webcam on switches to Bliss, so you see them straight away
+export function addClips(files) { if (addFiles(files) && settings.mode !== 'bliss') setMode('bliss'); }
+export async function toggleCam() { if (await setCam(!camOn()) && settings.mode !== 'bliss') setMode('bliss'); }
 
 // Bliss, "When released": applies at once if the picture is still on screen
 export function setRelease(v) {

@@ -5,7 +5,6 @@ import { clipStore } from '../store/live.js';
 import { log } from './log.js';
 import { readLum } from './screen/picture.js';
 import { MOTIFS, motifOn } from './motifs/index.js';
-import { setMode } from './actions.js';
 
 // Videos live in the page (tiny, nearly invisible) so Chrome keeps decoding their frames
 const bin = document.createElement('div');
@@ -15,6 +14,10 @@ document.body.appendChild(bin);
 // Default clips (public/clips/, filmed by Aurel; metadata and sound removed). They load from the site,
 // so they work on Netlify and with npm run dev, but not in a page opened from disk (Chrome then forbids
 // reading their pixels). Unticking or removing one is remembered.
+// Each clip gets its own id (the menu list uses it to tell rows apart, even with two files of the same name)
+let lastId = 0;
+const newId = () => ++lastId;
+
 export const DEFAULT_CLIPS = [['clips/vinyl.mp4', 'Vinyl'], ['clips/orchid.mp4', 'Orchid'], ['clips/garden.mp4', 'Garden']];
 
 function newVideo(src, label) {
@@ -31,7 +34,7 @@ export function loadDefaultClips() {
   const removed = settings.defaultRemoved || [], off = settings.defaultOff || [];
   const missing = DEFAULT_CLIPS.filter(([, name]) => !removed.includes(name) && !S.clips.some(c => c.builtin && c.name === name));
   // defaults go first in the list, in their own order
-  const added = missing.map(([src, name]) => ({ kind: 'video', el: newVideo(src, name), name, on: !off.includes(name), builtin: true }));
+  const added = missing.map(([src, name]) => ({ id: newId(), kind: 'video', el: newVideo(src, name), name, on: !off.includes(name), builtin: true }));
   if (!added.length) return;
   const cur = S.clips[S.clipIndex];
   S.clips.splice(0, 0, ...added);
@@ -50,17 +53,28 @@ function rememberDefault(c, key, yes) {
   settings[key] = [...set]; touch();
 }
 
+// Add your videos and photos to the list. Returns how many were added (the caller switches to Bliss:
+// see addClips in actions.js). Each file gets a blob: URL, freed when the clip is removed.
 export function addFiles(list) {
+  let added = 0;
   for (const f of list) {
+    const isVideo = f.type.startsWith('video/'), isImage = f.type.startsWith('image/');
+    if (!isVideo && !isImage) continue;
     const url = URL.createObjectURL(f);
-    if (f.type.startsWith('video/')) {
-      S.clips.push({ kind: 'video', el: newVideo(url, `${S.clips.length + 1} (${f.name})`), name: f.name, on: true });
-    } else if (f.type.startsWith('image/')) {
-      const im = new Image(); im.src = url; S.clips.push({ kind: 'image', el: im, name: f.name, on: true });
-    }
+    if (isVideo) S.clips.push({ id: newId(), kind: 'video', el: newVideo(url, `${S.clips.length + 1} (${f.name})`), url, name: f.name, on: true });
+    else { const im = new Image(); im.src = url; S.clips.push({ id: newId(), kind: 'image', el: im, url, name: f.name, on: true }); }
+    added++;
   }
   clipStore.bump();
-  if (list.length && settings.mode !== 'bliss') setMode('bliss');
+  return added;
+}
+
+// Let go of a clip's resources: its element, its blob: URL, the webcam's stream
+function freeClip(c) {
+  if (c.stream) c.stream.getTracks().forEach(tr => tr.stop());
+  if (c.kind === 'video') { c.el.pause(); c.el.removeAttribute('src'); c.el.load(); }   // stops the download / decoding
+  c.el.remove && c.el.remove();
+  if (c.url) URL.revokeObjectURL(c.url);
 }
 
 export const current = () => S.clipIndex >= 0 ? S.clips[S.clipIndex] : null;
@@ -120,39 +134,40 @@ export function removeClip(i) {
   if (c.kind === 'cam') { setCam(false); return; }
   rememberDefault(c, 'defaultRemoved', true);
   if (c === current()) { stopClip(); S.clipShown = false; S.clipIndex = -1; } else if (S.clipIndex > i) S.clipIndex--;
-  c.el.remove && c.el.remove(); S.clips.splice(i, 1);
+  freeClip(c); S.clips.splice(i, 1);
   clipStore.bump();
 }
 
 export function removeAllClips() {
-  S.clips.forEach(c => { rememberDefault(c, 'defaultRemoved', true); c.stream && c.stream.getTracks().forEach(tr => tr.stop()); c.el.remove && c.el.remove(); });
+  S.clips.forEach(c => { rememberDefault(c, 'defaultRemoved', true); freeClip(c); });
   S.clips.length = 0; S.clipIndex = -1; S.clipShown = false;
   clipStore.bump();
 }
 
 export const camOn = () => S.clips.some(c => c.kind === 'cam');
 
-// Webcam On starts the camera and adds it to the clip list; Off stops it (camera light goes off)
+// Webcam On starts the camera and adds it to the clip list; Off stops it (camera light goes off).
+// Returns true when the webcam was turned on (the caller switches to Bliss: see toggleCam in actions.js).
 export async function setCam(on) {
   const i = S.clips.findIndex(c => c.kind === 'cam');
   if (!on) {
     if (i >= 0) {
-      const c = S.clips[i]; c.stream.getTracks().forEach(tr => tr.stop()); c.el.remove();
+      const c = S.clips[i]; freeClip(c);
       if (S.clipIndex === i) { S.clipIndex = -1; S.clipShown = false; } else if (S.clipIndex > i) S.clipIndex--;
       S.clips.splice(i, 1); log('Webcam off');
     }
-    clipStore.bump(); return;
+    clipStore.bump(); return false;
   }
-  if (i >= 0) return;
+  if (i >= 0) return false;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
     const v = document.createElement('video');
     Object.assign(v, { srcObject: stream, muted: true, playsInline: true });
     v.style.width = '2px'; v.style.height = '2px';
     bin.appendChild(v); v.play().catch(() => {});
-    S.clips.push({ kind: 'cam', el: v, name: 'Webcam (live)', stream, on: true });
-    if (settings.mode !== 'bliss') setMode('bliss');
+    S.clips.push({ id: newId(), kind: 'cam', el: v, name: 'Webcam (live)', stream, on: true });
     log('Webcam on');
+    clipStore.bump(); return true;
   } catch (err) { log('! webcam refused or not found: ' + err.message); }
-  clipStore.bump();
+  clipStore.bump(); return false;
 }

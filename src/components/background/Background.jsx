@@ -17,6 +17,7 @@ export function pageColor(s) {
 
 // Show a photo (from the menu, or the one kept in the browser)
 export function showPhoto(blob, name) {
+  if (bgStore.value.photoUrl) URL.revokeObjectURL(bgStore.value.photoUrl);   // free the previous photo
   Object.assign(bgStore.value, { photoUrl: URL.createObjectURL(blob), photoName: name, photoError: false });
   bgStore.bump();
 }

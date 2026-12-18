@@ -3,9 +3,8 @@
 //   Letters: a piano, like in a DAW (engine/keyboard.js)
 import { useEffect } from 'react';
 import { settings, set } from '../store/settings.js';
-import { setMode } from '../engine/actions.js';
+import { setMode, addClips } from '../engine/actions.js';
 import { kbdKeyDown, kbdKeyUp, kbdAllUp, guessLayout } from '../engine/keyboard.js';
-import { addFiles } from '../engine/clips.js';
 
 export function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
@@ -27,7 +26,7 @@ export default function useShortcuts({ setMenuOpen, setClean, setDragging }) {
     const onKeyUp = e => kbdKeyUp(e);
     const onDragOver = e => { e.preventDefault(); setDragging(true); };
     const onDragLeave = e => { if (!e.relatedTarget) setDragging(false); };
-    const onDrop = e => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files); };
+    const onDrop = e => { e.preventDefault(); setDragging(false); addClips(e.dataTransfer.files); };
     addEventListener('keydown', onKeyDown); addEventListener('keyup', onKeyUp); addEventListener('blur', kbdAllUp);
     addEventListener('dragover', onDragOver); addEventListener('dragleave', onDragLeave); addEventListener('drop', onDrop);
     return () => {

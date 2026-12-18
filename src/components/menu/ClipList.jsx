@@ -19,7 +19,7 @@ export default function ClipList() {
 
       {S.clips.length === 0 && <div className="empty">No clips yet: add videos, photos or the webcam.</div>}
       {S.clips.map((c, i) => (
-        <div key={i + c.name} className={'cliprow' + (c.on ? '' : ' off') + (i === S.clipIndex ? ' playing' : '')}>
+        <div key={c.id} className={'cliprow' + (c.on ? '' : ' off') + (i === S.clipIndex ? ' playing' : '')}>
           <input type="checkbox" checked={c.on} aria-label={'Play ' + c.name} onChange={e => tickClip(i, e.target.checked)} />
           <span className="nm" title={c.name}>{c.kind === 'cam' ? '● ' : ''}{c.name}{c.builtin && <small className="tag">default</small>}</span>
           {i === S.clipIndex && <span className="now">NOW</span>}
