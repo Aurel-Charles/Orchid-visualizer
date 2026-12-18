@@ -6,7 +6,12 @@ import { nameOrchid, nameChord, chordOf } from './chords.js';
 // Play Orchid's buttons on a root, the way Orchid sends it: chord notes, and the root an octave down as bass
 const play = (pads, root = 60) => {
   const notes = chordOf(new Set(pads));
-  return notes ? nameOrchid(notes.map(i => root + i), root - 12) : null;
+  return notes
+    ? nameOrchid(
+        notes.map(i => root + i),
+        root - 12,
+      )
+    : null;
 };
 
 describe('chordOf: Orchid buttons → notes', () => {
@@ -41,26 +46,26 @@ describe('nameOrchid: Orchid buttons → name on screen', () => {
     [['Min', 'm7'], 'Cm[7]'],
     [['Maj', 'M7'], 'C[M7]'],
     [['Min', 'M7'], 'Cm[M7]'],
-    [['Maj', '6', '9'], 'C[69]'],              // extensions in Orchid's order: 7, M7, 6, 9
-    [['Maj', 'Sus'], 'C+'],                     // two chord types together
+    [['Maj', '6', '9'], 'C[69]'], // extensions in Orchid's order: 7, M7, 6, 9
+    [['Maj', 'Sus'], 'C+'], // two chord types together
     [['Dim', 'Sus'], 'C5'],
     [['Min', 'Sus'], 'Cmadd4'],
-    [['Dim', 'Min'], 'Cm'],                     // Orchid sends a plain minor chord
-    [['Dim', 'Min', '6', '9'], 'Cm[9m6]'],      // checked on Orchid
-    [['Maj', 'm7', 'M7', '6'], 'C[JAZZ]'],      // three extensions
+    [['Dim', 'Min'], 'Cm'], // Orchid sends a plain minor chord
+    [['Dim', 'Min', '6', '9'], 'Cm[9m6]'], // checked on Orchid
+    [['Maj', 'm7', 'M7', '6'], 'C[JAZZ]'], // three extensions
   ])('%j → %s', (pads, name) => {
     expect(play(pads)).toBe(name);
   });
 
-  it('writes accidentals small and raised, with Orchid\'s spelling', () => {
+  it("writes accidentals small and raised, with Orchid's spelling", () => {
     expect(play(['Maj'], 61)).toBe('D[♭]');
     expect(play(['Min', 'm7'], 66)).toBe('F[♯]m[7]');
   });
 
   it('lets the bass (channel 2) choose the root when the notes could be two chords', () => {
-    const notes = [60, 64, 67, 69];               // C E G A: C6 or Am7
-    expect(nameOrchid(notes, 48)).toBe('C[6]');   // bass C
-    expect(nameOrchid(notes, 45)).toBe('Am[7]');  // bass A
+    const notes = [60, 64, 67, 69]; // C E G A: C6 or Am7
+    expect(nameOrchid(notes, 48)).toBe('C[6]'); // bass C
+    expect(nameOrchid(notes, 45)).toBe('Am[7]'); // bass A
   });
 
   it('names too many notes by how many different notes sound: 6 JAZZ, 7 WTF, 8 or more ???', () => {

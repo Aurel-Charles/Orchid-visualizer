@@ -15,21 +15,42 @@ export default function ClipList() {
   const motifsOpen = s.folds.motifs !== false;
   return (
     <div className="clips">
-      <div className="head"><span>Clips</span><b>{ticked} / {S.clips.length + MOTIFS.length} on</b></div>
+      <div className="head">
+        <span>Clips</span>
+        <b>
+          {ticked} / {S.clips.length + MOTIFS.length} on
+        </b>
+      </div>
 
       {S.clips.length === 0 && <div className="empty">No clips yet: add videos, photos or the webcam.</div>}
       {S.clips.map((c, i) => (
         <div key={c.id} className={'cliprow' + (c.on ? '' : ' off') + (i === S.clipIndex ? ' playing' : '')}>
-          <input type="checkbox" checked={c.on} aria-label={'Play ' + c.name} onChange={e => tickClip(i, e.target.checked)} />
-          <span className="nm" title={c.name}>{c.kind === 'cam' ? '● ' : ''}{c.name}{c.builtin && <small className="tag">default</small>}</span>
+          <input
+            type="checkbox"
+            checked={c.on}
+            aria-label={'Play ' + c.name}
+            onChange={e => tickClip(i, e.target.checked)}
+          />
+          <span className="nm" title={c.name}>
+            {c.kind === 'cam' ? '● ' : ''}
+            {c.name}
+            {c.builtin && <small className="tag">default</small>}
+          </span>
           {i === S.clipIndex && <span className="now">NOW</span>}
-          <button className="del" aria-label={'Remove ' + c.name} onClick={() => removeClip(i)}>×</button>
+          <button className="del" aria-label={'Remove ' + c.name} onClick={() => removeClip(i)}>
+            ×
+          </button>
         </div>
       ))}
 
       <div className="subh">
-        <button className="subfold" aria-expanded={motifsOpen} onClick={() => setFold('motifs', !motifsOpen)}>Motifs<Chevron size={10} /></button>
-        <b>{MOTIFS.filter(motifOn).length} / {MOTIFS.length}</b>
+        <button className="subfold" aria-expanded={motifsOpen} onClick={() => setFold('motifs', !motifsOpen)}>
+          Motifs
+          <Chevron size={10} />
+        </button>
+        <b>
+          {MOTIFS.filter(motifOn).length} / {MOTIFS.length}
+        </b>
         <span className="allnone">
           <button onClick={() => tickAllMotifs(true)}>All</button>
           <button onClick={() => tickAllMotifs(false)}>None</button>
@@ -40,7 +61,8 @@ export default function ClipList() {
           {MOTIFS.map((m, i) => (
             <label key={m} className={'cliprow' + (motifOn(m) ? '' : ' off') + (i === S.genMode ? ' playing' : '')}>
               <input type="checkbox" checked={motifOn(m)} onChange={e => tickMotif(m, e.target.checked)} />
-              <span className="nm">{m}</span>{i === S.genMode && <span className="now">NOW</span>}
+              <span className="nm">{m}</span>
+              {i === S.genMode && <span className="now">NOW</span>}
             </label>
           ))}
         </div>

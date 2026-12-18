@@ -6,17 +6,29 @@
 //  - exp: amount goes from min to max by equal RATIOS (like a log scale) → speeds and counts
 //  - none: straight line
 export const CCTV_CURVES = {
-  tear: { pow: 2 }, bend: { pow: 2 }, ragged: { pow: 2 }, steps: { pow: 2 }, wave: { pow: 2 }, skew: { pow: 2 },
-  split: { pow: 2 }, curve: { pow: 1.6 }, glow: { pow: 1.4 }, grain: { pow: 1.5 }, flicker: { pow: 1.5 },
-  scan: { pow: 1.3 }, vignette: { pow: 1.3 }, bright: { pow: 1.3 },
-  speed: { exp: [0.01, 0.6] },        // screens per second: one pass every 100 s … 1.7 s
-  ragSpeed: { exp: [1, 60] },         // frayed-line changes per second
-  bendFreq: { exp: [0.25, 6] },       // waves across the band
-  waveCount: { exp: [0.25, 8] },      // Screen wave: waves over the screen's height
-  waveSpeed: { exp: [0.02, 3] },      // Screen wave: waves per second
+  tear: { pow: 2 },
+  bend: { pow: 2 },
+  ragged: { pow: 2 },
+  steps: { pow: 2 },
+  wave: { pow: 2 },
+  skew: { pow: 2 },
+  split: { pow: 2 },
+  curve: { pow: 1.6 },
+  glow: { pow: 1.4 },
+  grain: { pow: 1.5 },
+  flicker: { pow: 1.5 },
+  scan: { pow: 1.3 },
+  vignette: { pow: 1.3 },
+  bright: { pow: 1.3 },
+  speed: { exp: [0.01, 0.6] }, // screens per second: one pass every 100 s … 1.7 s
+  ragSpeed: { exp: [1, 60] }, // frayed-line changes per second
+  bendFreq: { exp: [0.25, 6] }, // waves across the band
+  waveCount: { exp: [0.25, 8] }, // Screen wave: waves over the screen's height
+  waveSpeed: { exp: [0.02, 3] }, // Screen wave: waves per second
 };
 
-export function curveOf(k, p) {       // p: slider 0–1 → amount
+export function curveOf(k, p) {
+  // p: slider 0–1 → amount
   const c = CCTV_CURVES[k];
   if (!c) return p;
   if (c.pow) return Math.pow(p, c.pow);
@@ -24,9 +36,11 @@ export function curveOf(k, p) {       // p: slider 0–1 → amount
 }
 
 // Values saved before the curves existed (straight sliders): convert them so the picture stays the same
-const OLD_PHYS = { speed: v => .02 + v * .4, ragSpeed: v => 1 + v * 59, bendFreq: v => .25 + v * 5.75 };
-function toCurved(k, v) {             // old slider value (0–100) → new slider value giving the same effect
-  const c = CCTV_CURVES[k]; if (!c) return v;
+const OLD_PHYS = { speed: v => 0.02 + v * 0.4, ragSpeed: v => 1 + v * 59, bendFreq: v => 0.25 + v * 5.75 };
+function toCurved(k, v) {
+  // old slider value (0–100) → new slider value giving the same effect
+  const c = CCTV_CURVES[k];
+  if (!c) return v;
   const p = v / 100;
   const n = c.pow ? Math.pow(p, 1 / c.pow) : Math.log(OLD_PHYS[k](p) / c.exp[0]) / Math.log(c.exp[1] / c.exp[0]);
   return Math.round(Math.min(1, Math.max(0, n)) * 1000) / 10;
@@ -34,10 +48,35 @@ function toCurved(k, v) {             // old slider value (0–100) → new slid
 export const migrateCctv = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, toCurved(k, v)]));
 
 // Aurel's tuning (2026-12-13, + tube, bend and ragged 2026-12-17), written in the old straight units
-export const CCTV_DEFAULT = migrateCctv({ tear: 6, speed: 24, width: 38, bend: 0, ragged: 8, steps: 0, bright: 30, wave: 8, skew: 0, glitch: 15, glitchPx: 6, scan: 10, grain: 30, flicker: 12, vignette: 26, curve: 25, glow: 30, split: 15, bendFreq: 13, bendShape: 0, ragSize: 16, ragDensity: 60, ragSpeed: 49, ragDir: 70 });
+export const CCTV_DEFAULT = migrateCctv({
+  tear: 6,
+  speed: 24,
+  width: 38,
+  bend: 0,
+  ragged: 8,
+  steps: 0,
+  bright: 30,
+  wave: 8,
+  skew: 0,
+  glitch: 15,
+  glitchPx: 6,
+  scan: 10,
+  grain: 30,
+  flicker: 12,
+  vignette: 26,
+  curve: 25,
+  glow: 30,
+  split: 15,
+  bendFreq: 13,
+  bendShape: 0,
+  ragSize: 16,
+  ragDensity: 60,
+  ragSpeed: 49,
+  ragDir: 70,
+});
 // added 2026-12-17, already in slider units: same look as before (1.5 waves, 0.27 per second; full curve, filled frame)
 Object.assign(CCTV_DEFAULT, { curveX: 100, curveY: 100, overscan: 100, waveCount: 51.7, waveSpeed: 51.9 });
-CCTV_DEFAULT.split = Math.round(CCTV_DEFAULT.split * Math.SQRT1_2 * 10) / 10;   // Colour split range doubled (2026-12-17)
+CCTV_DEFAULT.split = Math.round(CCTV_DEFAULT.split * Math.SQRT1_2 * 10) / 10; // Colour split range doubled (2026-12-17)
 
 // The menu: [key, label, min, max, tooltip], or [group title, null]
 export const CCTV_ROWS = [
@@ -67,7 +106,13 @@ export const CCTV_ROWS = [
   ['curve', 'Curvature', 0, 100, 'the glass bulges: lines and the pixel grid bend towards the corners'],
   ['curveX', 'Curve sides', 0, 100, 'how much the left and right sides bend (vertical lines)'],
   ['curveY', 'Curve top/bottom', 0, 100, 'how much the top and bottom bend (horizontal lines)'],
-  ['overscan', 'Overscan', 0, 100, 'TV / Computer: 100 = picture fills the frame (edges hidden), 0 = whole picture, empty corners'],
+  [
+    'overscan',
+    'Overscan',
+    0,
+    100,
+    'TV / Computer: 100 = picture fills the frame (edges hidden), 0 = whole picture, empty corners',
+  ],
   ['glow', 'Glow', 0, 100, 'bright pixels bleed light around them'],
   ['split', 'Colour split', 0, 100, 'red and blue land slightly beside green, like a tired tube'],
   ['Picture', null],
@@ -80,10 +125,10 @@ export const CCTV_ROWS = [
 // What the number next to a slider shows: speeds in real units, the rest as the slider position
 export function fmtCctv(k, v) {
   const p = v / 100;
-  if (k === 'speed') return (1 / curveOf(k, p)).toFixed(1) + ' s';      // seconds per pass of the band
+  if (k === 'speed') return (1 / curveOf(k, p)).toFixed(1) + ' s'; // seconds per pass of the band
   if (k === 'ragSpeed') return curveOf(k, p).toFixed(curveOf(k, p) < 10 ? 1 : 0) + '/s';
-  if (k === 'bendFreq') return curveOf(k, p).toFixed(2);                   // waves
-  if (k === 'waveCount') return curveOf(k, p).toFixed(2);                  // waves on screen
+  if (k === 'bendFreq') return curveOf(k, p).toFixed(2); // waves
+  if (k === 'waveCount') return curveOf(k, p).toFixed(2); // waves on screen
   if (k === 'waveSpeed') return curveOf(k, p).toFixed(2) + '/s';
   return Number.isInteger(v) ? String(v) : v.toFixed(1);
 }

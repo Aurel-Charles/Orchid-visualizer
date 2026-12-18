@@ -20,11 +20,14 @@ export default function Menu({ onClose, aligning, setAligning }) {
         <div className="row">
           <h1>Settings</h1>
           <button className="round" aria-label="Close settings" style={{ width: 32, height: 32 }} onClick={onClose}>
-            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1.5" /></svg>
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
           </button>
         </div>
         <div className="status">
-          <span className={'dot' + (midi.connected ? ' on' : '')} /><span>{midi.short}</span>
+          <span className={'dot' + (midi.connected ? ' on' : '')} />
+          <span>{midi.short}</span>
           <b>{s.mode === 'bliss' ? 'Bliss' : 'Chord'} mode</b>
         </div>
       </header>

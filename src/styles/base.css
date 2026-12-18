@@ -2,57 +2,225 @@
    The root element of the app (<div class="app …">) carries classes that switch the look:
    tv / pc (screen frame), n20, bgvideo, bgphoto, nobezel, aligning, menu-open, clean, dragging.
    Fonts: Suisse Intl / Suisse Intl Mono if installed, otherwise Geist / Geist Mono (loaded in index.html). */
-:root { --fg: #f2f2f2; --dim: #a3a3a3; --mute: #8a8a8a; --panel: #0a0a0a; --line: #1f1f1f; --line2: #333;
-        --green: #37FA16; --yellow: #F7C21A;
-        --sans: "Suisse Intl", Geist, "Helvetica Neue", sans-serif; --mono: "Suisse Intl Mono", "Geist Mono", ui-monospace, monospace; }
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; color: var(--fg); overflow: hidden; font-family: var(--sans);
-  background: radial-gradient(circle at 50% 30%, #1c1c1c, #050505 70%); }
+:root {
+  --fg: #f2f2f2;
+  --dim: #a3a3a3;
+  --mute: #8a8a8a;
+  --panel: #0a0a0a;
+  --line: #1f1f1f;
+  --line2: #333;
+  --green: #37fa16;
+  --yellow: #f7c21a;
+  --sans: 'Suisse Intl', Geist, 'Helvetica Neue', sans-serif;
+  --mono: 'Suisse Intl Mono', 'Geist Mono', ui-monospace, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  color: var(--fg);
+  overflow: hidden;
+  font-family: var(--sans);
+  background: radial-gradient(circle at 50% 30%, #1c1c1c, #050505 70%);
+}
 
-.app { position: fixed; inset: 0; }      /* the whole page; its background = Background ▸ colour */
+.app {
+  position: fixed;
+  inset: 0;
+} /* the whole page; its background = Background ▸ colour */
 
-.stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1; }
-#bgVideo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; display: none; }
-.app.bgvideo #bgVideo { display: block; }
-#bgShade { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-#bgPhoto { position: fixed; z-index: 0; display: none; max-width: none; pointer-events: none; user-select: none; }
-.app.bgphoto #bgPhoto { display: block; }
-.app.bgphoto.nobezel .bezel { background: transparent; box-shadow: none; }
-.app.aligning canvas#screen { opacity: .35; }
+.stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+#bgVideo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  display: none;
+}
+.app.bgvideo #bgVideo {
+  display: block;
+}
+#bgShade {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+#bgPhoto {
+  position: fixed;
+  z-index: 0;
+  display: none;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+.app.bgphoto #bgPhoto {
+  display: block;
+}
+.app.bgphoto.nobezel .bezel {
+  background: transparent;
+  box-shadow: none;
+}
+.app.aligning canvas#screen {
+  opacity: 0.35;
+}
 
-.bezel { background: #050505; padding: 3vmin; border-radius: 2.4vmin; box-shadow: 0 0 0 1px #222, 0 30px 80px rgba(0,0,0,.6); }
-.app.n20 .bezel { background: #0b0812; box-shadow: 0 0 0 1px #2e2244, 0 30px 80px rgba(0,0,0,.6); }
-canvas#screen { display: block; image-rendering: pixelated; }
+.bezel {
+  background: #050505;
+  padding: 3vmin;
+  border-radius: 2.4vmin;
+  box-shadow:
+    0 0 0 1px #222,
+    0 30px 80px rgba(0, 0, 0, 0.6);
+}
+.app.n20 .bezel {
+  background: #0b0812;
+  box-shadow:
+    0 0 0 1px #2e2244,
+    0 30px 80px rgba(0, 0, 0, 0.6);
+}
+canvas#screen {
+  display: block;
+  image-rendering: pixelated;
+}
 
-.mono { font-family: var(--mono); }
-button { font-family: inherit; cursor: pointer; }
+.mono {
+  font-family: var(--mono);
+}
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
 
 /* corner: status + gear */
-.corner { position: fixed; top: 14px; right: 16px; display: flex; gap: 10px; align-items: center; z-index: 3;
-  font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); transition: opacity .4s; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: #444; display: inline-block; flex: none; }
-.dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
-.round { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line2); background: rgba(0,0,0,.4); color: var(--fg);
-  display: flex; align-items: center; justify-content: center; padding: 0; }
-.round:hover { border-color: #666; }
-.app.clean .corner { opacity: 0; pointer-events: none; }
-.app.clean { cursor: none; }
+.corner {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  z-index: 3;
+  font: 11px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  transition: opacity 0.4s;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #444;
+  display: inline-block;
+  flex: none;
+}
+.dot.on {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+.round {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line2);
+  background: rgba(0, 0, 0, 0.4);
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.round:hover {
+  border-color: #666;
+}
+.app.clean .corner {
+  opacity: 0;
+  pointer-events: none;
+}
+.app.clean {
+  cursor: none;
+}
 
 /* Square is the base: the screen box (.bezel) keeps the same size and place in every mode.
    TV and Computer only add a frame drawn AROUND it (absolute layers behind), and turn the box into the tube's dark recess. */
-.bezel { position: relative; }
-.frame { display: none; position: absolute; z-index: -2; pointer-events: none; }
-canvas#screen { position: relative; }
+.bezel {
+  position: relative;
+}
+.frame {
+  display: none;
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+}
+canvas#screen {
+  position: relative;
+}
 /* photo background with "Hide screen frame": no frame at all */
-.app.bgphoto.nobezel .frame { display: none !important; }
-.app.tv.bgphoto.nobezel .bezel, .app.pc.bgphoto.nobezel .bezel { background: transparent; box-shadow: none; }
-.app.bgphoto.nobezel .bezel::before, .app.bgphoto.nobezel .bezel::after { display: none; }
-.drop { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; font: 14px var(--mono); letter-spacing: .1em; text-transform: uppercase;
-  background: rgba(0,0,0,.85); border: 2px dashed var(--green); color: var(--green); z-index: 6; pointer-events: none; }
-.app.dragging .drop { display: flex; }
+.app.bgphoto.nobezel .frame {
+  display: none !important;
+}
+.app.tv.bgphoto.nobezel .bezel,
+.app.pc.bgphoto.nobezel .bezel {
+  background: transparent;
+  box-shadow: none;
+}
+.app.bgphoto.nobezel .bezel::before,
+.app.bgphoto.nobezel .bezel::after {
+  display: none;
+}
+.drop {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font: 14px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.85);
+  border: 2px dashed var(--green);
+  color: var(--green);
+  z-index: 6;
+  pointer-events: none;
+}
+.app.dragging .drop {
+  display: flex;
+}
 
 /* ErrorBoundary: a part of the interface crashed (components/ErrorBoundary.jsx) */
-.crash { position: fixed; left: 16px; bottom: 16px; z-index: 10; display: flex; flex-direction: column; gap: 6px; max-width: 360px;
-  padding: 12px 14px; border: 1px solid #ff6b5a; border-radius: 12px; background: rgba(10,10,10,.92); font: 12px var(--mono); color: var(--fg); }
-.crash span { color: var(--dim); word-break: break-word; }
-.crash .pill { align-self: flex-start; }
+.crash {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 360px;
+  padding: 12px 14px;
+  border: 1px solid #ff6b5a;
+  border-radius: 12px;
+  background: rgba(10, 10, 10, 0.92);
+  font: 12px var(--mono);
+  color: var(--fg);
+}
+.crash span {
+  color: var(--dim);
+  word-break: break-word;
+}
+.crash .pill {
+  align-self: flex-start;
+}

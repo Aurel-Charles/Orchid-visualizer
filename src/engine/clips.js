@@ -8,7 +8,8 @@ import { MOTIFS, motifOn } from './motifs/index.js';
 
 // Videos live in the page (tiny, nearly invisible) so Chrome keeps decoding their frames
 const bin = document.createElement('div');
-bin.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:0.01;pointer-events:none';
+bin.style.cssText =
+  'position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:0.01;pointer-events:none';
 document.body.appendChild(bin);
 
 // Default clips (public/clips/, filmed by Aurel; metadata and sound removed). They load from the site,
@@ -18,13 +19,18 @@ document.body.appendChild(bin);
 let lastId = 0;
 const newId = () => ++lastId;
 
-export const DEFAULT_CLIPS = [['clips/vinyl.mp4', 'Vinyl'], ['clips/orchid.mp4', 'Orchid'], ['clips/garden.mp4', 'Garden']];
+export const DEFAULT_CLIPS = [
+  ['clips/vinyl.mp4', 'Vinyl'],
+  ['clips/orchid.mp4', 'Orchid'],
+  ['clips/garden.mp4', 'Garden'],
+];
 
 // A muted video in the hidden bin: a file (src) or the webcam (srcObject)
 function hiddenVideo(props) {
   const v = document.createElement('video');
   Object.assign(v, { muted: true, playsInline: true, ...props });
-  v.style.width = '2px'; v.style.height = '2px';
+  v.style.width = '2px';
+  v.style.height = '2px';
   bin.appendChild(v);
   return v;
 }
@@ -36,11 +42,24 @@ function newVideo(src, label) {
 }
 
 export function loadDefaultClips() {
-  if (location.protocol === 'file:') { log('Default clips: only on the website or with npm run dev'); return; }
-  const removed = settings.defaultRemoved || [], off = settings.defaultOff || [];
-  const missing = DEFAULT_CLIPS.filter(([, name]) => !removed.includes(name) && !S.clips.some(c => c.builtin && c.name === name));
+  if (location.protocol === 'file:') {
+    log('Default clips: only on the website or with npm run dev');
+    return;
+  }
+  const removed = settings.defaultRemoved || [],
+    off = settings.defaultOff || [];
+  const missing = DEFAULT_CLIPS.filter(
+    ([, name]) => !removed.includes(name) && !S.clips.some(c => c.builtin && c.name === name),
+  );
   // defaults go first in the list, in their own order
-  const added = missing.map(([src, name]) => ({ id: newId(), kind: 'video', el: newVideo(src, name), name, on: !off.includes(name), builtin: true }));
+  const added = missing.map(([src, name]) => ({
+    id: newId(),
+    kind: 'video',
+    el: newVideo(src, name),
+    name,
+    on: !off.includes(name),
+    builtin: true,
+  }));
   if (!added.length) return;
   const cur = S.clips[S.clipIndex];
   S.clips.splice(0, 0, ...added);
@@ -49,14 +68,20 @@ export function loadDefaultClips() {
   clipStore.bump();
 }
 
-export function restoreDefaultClips() { settings.defaultRemoved = []; touch(); loadDefaultClips(); }
+export function restoreDefaultClips() {
+  settings.defaultRemoved = [];
+  touch();
+  loadDefaultClips();
+}
 
 // remember the default clips you untick or remove
 function rememberDefault(c, key, yes) {
   if (!c.builtin) return;
   const set = new Set(settings[key] || []);
-  if (yes) set.add(c.name); else set.delete(c.name);
-  settings[key] = [...set]; touch();
+  if (yes) set.add(c.name);
+  else set.delete(c.name);
+  settings[key] = [...set];
+  touch();
 }
 
 // Add your videos and photos to the list. Returns how many were added (the caller switches to Bliss:
@@ -64,11 +89,24 @@ function rememberDefault(c, key, yes) {
 export function addFiles(list) {
   let added = 0;
   for (const f of list) {
-    const isVideo = f.type.startsWith('video/'), isImage = f.type.startsWith('image/');
+    const isVideo = f.type.startsWith('video/'),
+      isImage = f.type.startsWith('image/');
     if (!isVideo && !isImage) continue;
     const url = URL.createObjectURL(f);
-    if (isVideo) S.clips.push({ id: newId(), kind: 'video', el: newVideo(url, `${S.clips.length + 1} (${f.name})`), url, name: f.name, on: true });
-    else { const im = new Image(); im.src = url; S.clips.push({ id: newId(), kind: 'image', el: im, url, name: f.name, on: true }); }
+    if (isVideo)
+      S.clips.push({
+        id: newId(),
+        kind: 'video',
+        el: newVideo(url, `${S.clips.length + 1} (${f.name})`),
+        url,
+        name: f.name,
+        on: true,
+      });
+    else {
+      const im = new Image();
+      im.src = url;
+      S.clips.push({ id: newId(), kind: 'image', el: im, url, name: f.name, on: true });
+    }
     added++;
   }
   clipStore.bump();
@@ -78,47 +116,66 @@ export function addFiles(list) {
 // Let go of a clip's resources: its element, its blob: URL, the webcam's stream
 function freeClip(c) {
   if (c.stream) c.stream.getTracks().forEach(tr => tr.stop());
-  if (c.kind === 'video') { c.el.pause(); c.el.removeAttribute('src'); c.el.load(); }   // stops the download / decoding
+  if (c.kind === 'video') {
+    c.el.pause();
+    c.el.removeAttribute('src');
+    c.el.load();
+  } // stops the download / decoding
   c.el.remove && c.el.remove();
   if (c.url) URL.revokeObjectURL(c.url);
 }
 
-export const current = () => S.clipIndex >= 0 ? S.clips[S.clipIndex] : null;
-export function stopClip() { const c = current(); if (c && c.kind === 'video') c.el.pause(); }   // the webcam keeps running
+export const current = () => (S.clipIndex >= 0 ? S.clips[S.clipIndex] : null);
+export function stopClip() {
+  const c = current();
+  if (c && c.kind === 'video') c.el.pause();
+} // the webcam keeps running
 
 // One rotation: your ticked clips, then the ticked motifs. Position n: a clip (n < clips.length) or a motif.
-export const playPos = () => S.clipIndex >= 0 ? S.clipIndex : S.genMode >= 0 ? S.clips.length + S.genMode : -1;
+export const playPos = () => (S.clipIndex >= 0 ? S.clipIndex : S.genMode >= 0 ? S.clips.length + S.genMode : -1);
 
 export function nextClip() {
   stopClip();
   const n = S.clips.length;
-  const on = [...S.clips.map((c, i) => c.on ? i : -1), ...MOTIFS.map((m, i) => motifOn(m) ? n + i : -1)].filter(i => i >= 0);
+  const on = [...S.clips.map((c, i) => (c.on ? i : -1)), ...MOTIFS.map((m, i) => (motifOn(m) ? n + i : -1))].filter(
+    i => i >= 0,
+  );
   const cur = playPos();
   let next = -1;
   if (on.length) {
-    if (settings.order === 'shuffle' && on.length > 1) { do next = on[Math.floor(Math.random() * on.length)]; while (next === cur); }
-    else next = on.find(i => i > cur) ?? on[0];
+    if (settings.order === 'shuffle' && on.length > 1) {
+      do next = on[Math.floor(Math.random() * on.length)];
+      while (next === cur);
+    } else next = on.find(i => i > cur) ?? on[0];
   }
   S.clipIndex = next >= 0 && next < n ? next : -1;
   S.genMode = next >= n ? next - n : -1;
   clipStore.bump();
   const c = current();
-  if (c && c.kind === 'video') { c.el.currentTime = 0; c.el.play().catch(err => log('! play failed: ' + err.message)); }
+  if (c && c.kind === 'video') {
+    c.el.currentTime = 0;
+    c.el.play().catch(err => log('! play failed: ' + err.message));
+  }
 }
 
 // Draw the clip into the source picture (cropped to fill it). Returns false if there is nothing to show yet.
 export function sampleClip(c) {
-  const { GW, GH, srcX } = S, el = c.el;
+  const { GW, GH, srcX } = S,
+    el = c.el;
   const isVid = c.kind === 'video' || c.kind === 'cam';
-  const w = isVid ? el.videoWidth : el.naturalWidth, h = isVid ? el.videoHeight : el.naturalHeight;
+  const w = isVid ? el.videoWidth : el.naturalWidth,
+    h = isVid ? el.videoHeight : el.naturalHeight;
   if (!w || !h || (isVid && el.readyState < 2)) {
     // Not ready: if it's the same clip looping back to the start, keep its last image (no black flash);
     // if it's a new clip, stay dark a moment rather than show the previous clip.
     return c === S.lastSampled;
   }
-  srcX.fillStyle = '#000'; srcX.fillRect(0, 0, GW, GH);                         // never reuse the previous clip's frame
-  const s = Math.max(GW / w, GH / h), dw = w * s, dh = h * s;
-  if (c.kind === 'cam' && settings.mirror) srcX.setTransform(-1, 0, 0, 1, GW, 0);   // selfie view
+  srcX.fillStyle = '#000';
+  srcX.fillRect(0, 0, GW, GH); // never reuse the previous clip's frame
+  const s = Math.max(GW / w, GH / h),
+    dw = w * s,
+    dh = h * s;
+  if (c.kind === 'cam' && settings.mirror) srcX.setTransform(-1, 0, 0, 1, GW, 0); // selfie view
   srcX.drawImage(el, (GW - dw) / 2, (GH - dh) / 2, dw, dh);
   srcX.setTransform(1, 0, 0, 1, 0, 0);
   readLum();
@@ -129,15 +186,24 @@ export function sampleClip(c) {
 // ---- the list in the menu: tick, remove, remove all
 
 export function tickClip(i, on) {
-  const c = S.clips[i]; if (!c) return;
-  c.on = on; rememberDefault(c, 'defaultOff', !on);
-  if (!on && c === current()) { stopClip(); S.clipShown = false; }
+  const c = S.clips[i];
+  if (!c) return;
+  c.on = on;
+  rememberDefault(c, 'defaultOff', !on);
+  if (!on && c === current()) {
+    stopClip();
+    S.clipShown = false;
+  }
   clipStore.bump();
 }
 
 export function removeClip(i) {
-  const c = S.clips[i]; if (!c) return;
-  if (c.kind === 'cam') { setCam(false); return; }
+  const c = S.clips[i];
+  if (!c) return;
+  if (c.kind === 'cam') {
+    setCam(false);
+    return;
+  }
   rememberDefault(c, 'defaultRemoved', true);
   dropClip(i);
   clipStore.bump();
@@ -146,13 +212,23 @@ export function removeClip(i) {
 // Take clip i out of the list: the screen goes dark if it was playing, and the index of what plays stays right
 function dropClip(i) {
   const c = S.clips[i];
-  if (c === current()) { stopClip(); S.clipShown = false; S.clipIndex = -1; } else if (S.clipIndex > i) S.clipIndex--;
-  freeClip(c); S.clips.splice(i, 1);
+  if (c === current()) {
+    stopClip();
+    S.clipShown = false;
+    S.clipIndex = -1;
+  } else if (S.clipIndex > i) S.clipIndex--;
+  freeClip(c);
+  S.clips.splice(i, 1);
 }
 
 export function removeAllClips() {
-  S.clips.forEach(c => { rememberDefault(c, 'defaultRemoved', true); freeClip(c); });
-  S.clips.length = 0; S.clipIndex = -1; S.clipShown = false;
+  S.clips.forEach(c => {
+    rememberDefault(c, 'defaultRemoved', true);
+    freeClip(c);
+  });
+  S.clips.length = 0;
+  S.clipIndex = -1;
+  S.clipShown = false;
   clipStore.bump();
 }
 
@@ -164,9 +240,11 @@ export async function setCam(on) {
   const i = S.clips.findIndex(c => c.kind === 'cam');
   if (!on) {
     if (i >= 0) {
-      dropClip(i); log('Webcam off');
+      dropClip(i);
+      log('Webcam off');
     }
-    clipStore.bump(); return false;
+    clipStore.bump();
+    return false;
   }
   if (i >= 0) return false;
   try {
@@ -175,7 +253,11 @@ export async function setCam(on) {
     v.play().catch(() => {});
     S.clips.push({ id: newId(), kind: 'cam', el: v, name: 'Webcam (live)', stream, on: true });
     log('Webcam on');
-    clipStore.bump(); return true;
-  } catch (err) { log('! webcam refused or not found: ' + err.message); }
-  clipStore.bump(); return false;
+    clipStore.bump();
+    return true;
+  } catch (err) {
+    log('! webcam refused or not found: ' + err.message);
+  }
+  clipStore.bump();
+  return false;
 }

@@ -18,12 +18,14 @@ export default class ErrorBoundary extends Component {
 
   render() {
     if (!this.state.error) return this.props.children;
-    if (this.props.silent) return null;      // e.g. the background: better nothing than a message over the screen
+    if (this.props.silent) return null; // e.g. the background: better nothing than a message over the screen
     return (
       <div className="crash" role="alert">
         <b>{this.props.name || 'This part'} stopped working.</b>
         <span>{String(this.state.error.message || this.state.error)}</span>
-        <button className="pill" onClick={() => this.setState({ error: null })}>Try again</button>
+        <button className="pill" onClick={() => this.setState({ error: null })}>
+          Try again
+        </button>
       </div>
     );
   }

@@ -2,8 +2,8 @@
 import { settings } from '../../store/settings.js';
 
 const THEMES = {
-  Mono: { on: [232, 231, 228], off: [22, 22, 22] },     // shown as ORC-1
-  N20:  { on: [232, 224, 247], off: [36, 16, 64] },
+  Mono: { on: [232, 231, 228], off: [22, 22, 22] }, // shown as ORC-1
+  N20: { on: [232, 224, 247], off: [36, 16, 64] },
 };
 
 export const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));

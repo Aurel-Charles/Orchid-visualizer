@@ -16,11 +16,47 @@ export default function LookSection() {
   return (
     <Section title="Look" fold="look">
       <Swatches options={themes} value={s.theme} onChange={v => set('theme', v)} />
-      {s.theme === 'Original' && <p className="note">Original keeps the colours of your clips, webcam and motifs, made of big pixels. The chord name stays white on black.</p>}
+      {s.theme === 'Original' && (
+        <p className="note">
+          Original keeps the colours of your clips, webcam and motifs, made of big pixels. The chord name stays white on
+          black.
+        </p>
+      )}
       {s.theme === 'Custom' && <ColorRow label="Pixel color" value={c} onChange={v => set('pixColor', v)} />}
-      <Row><span>Screen</span><Seg options={[['square', 'Square'], ['tv', 'TV'], ['computer', 'Computer']]} value={s.shape} onChange={setShape} /></Row>
-      <Row><span>Pixels</span><Seg options={[['Off', 'Off'], ['Fine', 'Fine'], ['Medium', 'Medium'], ['Coarse', 'Coarse']]} value={s.res} onChange={setResolution} /></Row>
-      <RangeRow label="Noise" shown={fmt1(s.noise)} value={s.noise} min={0} max={100} step={0.1} onChange={v => set('noise', Math.round(v * 10) / 10)} />
+      <Row>
+        <span>Screen</span>
+        <Seg
+          options={[
+            ['square', 'Square'],
+            ['tv', 'TV'],
+            ['computer', 'Computer'],
+          ]}
+          value={s.shape}
+          onChange={setShape}
+        />
+      </Row>
+      <Row>
+        <span>Pixels</span>
+        <Seg
+          options={[
+            ['Off', 'Off'],
+            ['Fine', 'Fine'],
+            ['Medium', 'Medium'],
+            ['Coarse', 'Coarse'],
+          ]}
+          value={s.res}
+          onChange={setResolution}
+        />
+      </Row>
+      <RangeRow
+        label="Noise"
+        shown={fmt1(s.noise)}
+        value={s.noise}
+        min={0}
+        max={100}
+        step={0.1}
+        onChange={v => set('noise', Math.round(v * 10) / 10)}
+      />
     </Section>
   );
 }

@@ -28,7 +28,8 @@ describe('migrateCctv: old straight values keep the same picture', () => {
   });
 
   it('gives the same speed for an exp slider', () => {
-    const old = 24, oldSpeed = 0.02 + old / 100 * 0.4;      // the old straight formula
+    const old = 24,
+      oldSpeed = 0.02 + (old / 100) * 0.4; // the old straight formula
     const v = migrateCctv({ speed: old }).speed;
     expect(curveOf('speed', v / 100)).toBeCloseTo(oldSpeed, 2);
   });
@@ -37,7 +38,7 @@ describe('migrateCctv: old straight values keep the same picture', () => {
 describe('defaults and menu', () => {
   it('has a default value within its slider for every row of the menu', () => {
     for (const [k, label, min, max] of CCTV_ROWS) {
-      if (label === null) continue;                          // a group title
+      if (label === null) continue; // a group title
       expect(CCTV_DEFAULT[k], k).toBeGreaterThanOrEqual(min);
       expect(CCTV_DEFAULT[k], k).toBeLessThanOrEqual(max);
     }

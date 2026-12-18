@@ -11,30 +11,42 @@ export const S = {
   screen: null,
 
   // size of the pixel screen (Pixels: Fine 224×192 …) and of one pixel on the page (CELL, in device px)
-  resName: 'Fine', GW: 224, GH: 192, CELL: 4,
+  resName: 'Fine',
+  GW: 224,
+  GH: 192,
+  CELL: 4,
 
   // the source picture (srcX: where chord names, clips and drawn motifs are painted)
-  srcC: document.createElement('canvas'), srcX: null,
-  lum: null,                // brightness of each pixel of the source, 0–1
-  srcRGB: null,             // its real colours (for the ORIGINAL look)
+  srcC: document.createElement('canvas'),
+  srcX: null,
+  lum: null, // brightness of each pixel of the source, 0–1
+  srcRGB: null, // its real colours (for the ORIGINAL look)
   // the pixel screen before the tube effect
-  lowC: document.createElement('canvas'), lx: null, img: null,
+  lowC: document.createElement('canvas'),
+  lx: null,
+  img: null,
 
   // time, in seconds, and the time since the previous frame (dt: 1/60 at 60 Hz, 1/120 on a 120 Hz screen),
   // and the times of the last chords (motifs react to them)
-  t: 0, dt: 1 / 60, kicks: [-99],
+  t: 0,
+  dt: 1 / 60,
+  kicks: [-99],
 
   // notes held, by "channel:note" → { ch, note, vel 0–1 }
   held: new Map(),
-  chordText: '',            // the name on screen, e.g. "D[♭]m[7]" ([ ] = small and raised)
-  lit: false,               // some notes are held
-  clipShown: false,         // the picture stays after release (Bliss: Keep / Hold)
-  offTimer: null, holdTimer: null, lastTrigger: 0,
+  chordText: '', // the name on screen, e.g. "D[♭]m[7]" ([ ] = small and raised)
+  lit: false, // some notes are held
+  clipShown: false, // the picture stays after release (Bliss: Keep / Hold)
+  offTimer: null,
+  holdTimer: null,
+  lastTrigger: 0,
 
   // Bliss: your clips, which one is playing (-1: none), which motif is playing (-1: none)
-  clips: [], clipIndex: -1, genMode: -1,
-  lastVoices: [],           // the last notes played (motifs keep using them after release)
-  lastSampled: null,        // the last clip drawn (to avoid a black flash when a video loops)
+  clips: [],
+  clipIndex: -1,
+  genMode: -1,
+  lastVoices: [], // the last notes played (motifs keep using them after release)
+  lastSampled: null, // the last clip drawn (to avoid a black flash when a video loops)
 };
 S.srcX = S.srcC.getContext('2d', { willReadFrequently: true });
 S.lx = S.lowC.getContext('2d');

@@ -19,22 +19,71 @@ import { log } from './log.js';
 
 // note keys → semitones above the octave's C
 const LAYOUTS = {
-  qwerty: { a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, ';': 16, "'": 17,
-    octDown: 'z', octUp: 'x' },
-  azerty: { q: 0, z: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, m: 16, 'ù': 17,
-    octDown: 'w', octUp: 'x' },
+  qwerty: {
+    a: 0,
+    w: 1,
+    s: 2,
+    e: 3,
+    d: 4,
+    f: 5,
+    t: 6,
+    g: 7,
+    y: 8,
+    h: 9,
+    u: 10,
+    j: 11,
+    k: 12,
+    o: 13,
+    l: 14,
+    p: 15,
+    ';': 16,
+    "'": 17,
+    octDown: 'z',
+    octUp: 'x',
+  },
+  azerty: {
+    q: 0,
+    z: 1,
+    s: 2,
+    e: 3,
+    d: 4,
+    f: 5,
+    t: 6,
+    g: 7,
+    y: 8,
+    h: 9,
+    u: 10,
+    j: 11,
+    k: 12,
+    o: 13,
+    l: 14,
+    p: 15,
+    m: 16,
+    ù: 17,
+    octDown: 'w',
+    octUp: 'x',
+  },
 };
 export const KEY_HELP = {
-  qwerty: 'Notes: white keys A S D F G H J K L ; \' · black keys W E T Y U O P · Z / X octave · C / V velocity',
+  qwerty: "Notes: white keys A S D F G H J K L ; ' · black keys W E T Y U O P · Z / X octave · C / V velocity",
   azerty: 'Notes: white keys Q S D F G H J K L M ù · black keys Z E T Y U O P · W / X octave · C / V velocity',
 };
 
 // Orchid's 8 buttons, on the number keys 1–8
 export const PADS = ['Dim', 'Min', 'Maj', 'Sus', '6', 'm7', 'M7', '9'];
-const PAD_CODES = { Digit1: 'Dim', Digit2: 'Min', Digit3: 'Maj', Digit4: 'Sus', Digit5: '6', Digit6: 'm7', Digit7: 'M7', Digit8: '9' };
+const PAD_CODES = {
+  Digit1: 'Dim',
+  Digit2: 'Min',
+  Digit3: 'Maj',
+  Digit4: 'Sus',
+  Digit5: '6',
+  Digit6: 'm7',
+  Digit7: 'M7',
+  Digit8: '9',
+};
 
 const VELS = [1, 20, 40, 60, 80, 100, 127];
-const down = new Map();                       // key held → the notes it plays [[channel, note], …]
+const down = new Map(); // key held → the notes it plays [[channel, note], …]
 
 // Shown in the menu (kbdStore): octave 3 → the first key plays C3 (middle C, MIDI 60); the pads held
 export const kbdState = kbdStore.value;
@@ -43,23 +92,34 @@ const changed = () => kbdStore.bump();
 // Returns true when the key was used (so the page doesn't do anything else with it)
 export function kbdKeyDown(e) {
   if (settings.kbd !== 'on' || e.metaKey || e.ctrlKey || e.altKey) return false;
-  const L = LAYOUTS[settings.kbdLayout] || LAYOUTS.qwerty, k = e.key.toLowerCase();
+  const L = LAYOUTS[settings.kbdLayout] || LAYOUTS.qwerty,
+    k = e.key.toLowerCase();
   const pad = PAD_CODES[e.code];
   if (e.repeat) return !!pad || k in L || k === 'c' || k === 'v';
-  if (pad) { kbdState.pads.add(pad); changed(); return true; }
+  if (pad) {
+    kbdState.pads.add(pad);
+    changed();
+    return true;
+  }
   if (k === L.octDown || k === L.octUp) {
     kbdState.octave = Math.max(-2, Math.min(7, kbdState.octave + (k === L.octUp ? 1 : -1)));
-    log('keyboard octave C' + kbdState.octave); changed(); return true;
+    log('keyboard octave C' + kbdState.octave);
+    changed();
+    return true;
   }
-  if (k === 'c' || k === 'v') {                           // velocity steps, like Ableton
+  if (k === 'c' || k === 'v') {
+    // velocity steps, like Ableton
     const i = VELS.indexOf(kbdState.velocity);
     kbdState.velocity = VELS[Math.max(0, Math.min(VELS.length - 1, i + (k === 'v' ? 1 : -1)))];
-    log('keyboard velocity ' + kbdState.velocity); changed(); return true;
+    log('keyboard velocity ' + kbdState.velocity);
+    changed();
+    return true;
   }
   if (!(k in L) || typeof L[k] !== 'number' || down.has(k)) return k in L;
-  const root = (kbdState.octave + 2) * 12 + L[k], chord = chordOf(kbdState.pads);
+  const root = (kbdState.octave + 2) * 12 + L[k],
+    chord = chordOf(kbdState.pads);
   const notes = chord
-    ? [[2, root - 12], ...chord.map(i => [3, root + i])]  // bass first, so the name is right at once
+    ? [[2, root - 12], ...chord.map(i => [3, root + i])] // bass first, so the name is right at once
     : [[3, root]];
   const ok = notes.filter(([, n]) => n >= 0 && n <= 127);
   down.set(k, ok);
@@ -70,8 +130,13 @@ export function kbdKeyDown(e) {
 
 export function kbdKeyUp(e) {
   const pad = PAD_CODES[e.code];
-  if (pad) { kbdState.pads.delete(pad); changed(); return; }   // the chord keeps sounding while its note key is held
-  const k = e.key.toLowerCase(), notes = down.get(k);
+  if (pad) {
+    kbdState.pads.delete(pad);
+    changed();
+    return;
+  } // the chord keeps sounding while its note key is held
+  const k = e.key.toLowerCase(),
+    notes = down.get(k);
   if (!notes) return;
   down.delete(k);
   notes.forEach(([ch, n]) => noteOff(ch, n));
@@ -81,12 +146,19 @@ export function kbdKeyUp(e) {
 export function kbdAllUp() {
   for (const notes of down.values()) notes.forEach(([ch, n]) => noteOff(ch, n));
   down.clear();
-  if (kbdState.pads.size) { kbdState.pads.clear(); changed(); }
+  if (kbdState.pads.size) {
+    kbdState.pads.clear();
+    changed();
+  }
 }
 
 // First time: guess AZERTY or QWERTY from the Mac's keyboard (Chrome can tell which letter is on each key)
 export async function guessLayout() {
   if (settings.kbdLayout || !navigator.keyboard || !navigator.keyboard.getLayoutMap) return null;
-  try { const map = await navigator.keyboard.getLayoutMap(); return map.get('KeyQ') === 'a' ? 'azerty' : 'qwerty'; }
-  catch { return null; }
+  try {
+    const map = await navigator.keyboard.getLayoutMap();
+    return map.get('KeyQ') === 'a' ? 'azerty' : 'qwerty';
+  } catch {
+    return null;
+  }
 }

@@ -11,8 +11,17 @@ import { useSyncExternalStore } from 'react';
 export function createStore(value) {
   const listeners = new Set();
   let version = 0;
-  const subscribe = fn => { listeners.add(fn); return () => listeners.delete(fn); };
-  const bump = () => { version++; listeners.forEach(fn => fn()); };
-  const use = () => { useSyncExternalStore(subscribe, () => version); return value; };
+  const subscribe = fn => {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  };
+  const bump = () => {
+    version++;
+    listeners.forEach(fn => fn());
+  };
+  const use = () => {
+    useSyncExternalStore(subscribe, () => version);
+    return value;
+  };
   return { value, bump, subscribe, use };
 }

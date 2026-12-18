@@ -6,5 +6,5 @@ export function readLum() {
   const { GW, GH, lum } = S;
   const d = S.srcX.getImageData(0, 0, GW, GH).data;
   S.srcRGB = d;
-  for (let i = 0; i < GW * GH; i++) lum[i] = (d[i * 4] * .299 + d[i * 4 + 1] * .587 + d[i * 4 + 2] * .114) / 255;
+  for (let i = 0; i < GW * GH; i++) lum[i] = (d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114) / 255;
 }

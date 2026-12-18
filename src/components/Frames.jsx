@@ -15,12 +15,27 @@ export function TvFrame() {
     <div className="frame tvframe" aria-hidden="true">
       <div className="tvface" />
       <div className="tvpanel">
-        <div className="tvch"><span>CH</span><b>{ch}</b></div>
+        <div className="tvch">
+          <span>CH</span>
+          <b>{ch}</b>
+        </div>
         <div className="grille" />
-        <div className="knob"><i /></div>
-        <div className="knob small"><i /></div>
-        <div className="tvbtns"><i /><i /><i /><i /></div>
-        <div className="power"><span className="led" /><span>POWER</span></div>
+        <div className="knob">
+          <i />
+        </div>
+        <div className="knob small">
+          <i />
+        </div>
+        <div className="tvbtns">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+        <div className="power">
+          <span className="led" />
+          <span>POWER</span>
+        </div>
       </div>
     </div>
   );
@@ -32,8 +47,14 @@ export function PcFrame() {
       <div className="pcchin">
         <span className="pclabel">MONITOR&nbsp;12</span>
         <span className="pcvents" />
-        <span className="pcwheels"><i /><i /></span>
-        <span className="pcpower"><span className="pcled" /><span className="pcswitch" /></span>
+        <span className="pcwheels">
+          <i />
+          <i />
+        </span>
+        <span className="pcpower">
+          <span className="pcled" />
+          <span className="pcswitch" />
+        </span>
       </div>
     </div>
   );

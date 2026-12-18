@@ -8,7 +8,11 @@ export const clipStore = createStore({});
 
 // MIDI: connection status, the inputs found, the one listened to
 export const midiStore = createStore({
-  status: 'Looking for MIDI…', short: 'Looking for MIDI', connected: false, ports: [], portId: '',
+  status: 'Looking for MIDI…',
+  short: 'Looking for MIDI',
+  connected: false,
+  ports: [],
+  portId: '',
 });
 
 // The MIDI log in the menu (last 60 lines)
@@ -17,8 +21,11 @@ export const logStore = createStore({ lines: [] });
 // Background: your photo (kept in the browser) and your video (not kept), and a counter that goes up
 // when the screen moves or changes size, so the photo can follow it.
 export const bgStore = createStore({
-  photoUrl: null, photoName: 'No photo chosen', photoError: false,
-  fileUrl: null, fileName: 'No video chosen',
+  photoUrl: null,
+  photoName: 'No photo chosen',
+  photoError: false,
+  fileUrl: null,
+  fileName: 'No video chosen',
   layout: 0,
 });
 

@@ -4,7 +4,8 @@ function open() {
   return new Promise((res, rej) => {
     const r = indexedDB.open('orchid-pixel-screen', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('files');
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
   });
 }
 
@@ -18,6 +19,7 @@ export async function loadPhoto() {
   const db = await open();
   return new Promise(res => {
     const q = db.transaction('files').objectStore('files').get('bgPhoto');
-    q.onsuccess = () => res(q.result || null); q.onerror = () => res(null);
+    q.onsuccess = () => res(q.result || null);
+    q.onerror = () => res(null);
   });
 }

@@ -18,7 +18,7 @@ export default [
     plugins: { react, 'react-hooks': reactHooks },
     settings: { react: { version: 'detect' } },
     rules: {
-      'react/jsx-uses-vars': 'error',          // a component used only in JSX counts as used
+      'react/jsx-uses-vars': 'error', // a component used only in JSX counts as used
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
       // motifs share one signature (v, D, e, k): an argument a motif doesn't need is fine
