@@ -17,6 +17,14 @@ import { log } from '../log.js';
 // 4×4 ordered dithering (Bayer): turns greys into a regular pattern of on / off pixels (used by the motifs)
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
 
+// Noise: a big table of random numbers made once, read from a random place each frame. Much cheaper than
+// calling Math.random() for every pixel (up to 270 000 per frame with Pixels Off), and it looks the same.
+const NOISE = new Float32Array(1 << 18).map(() => Math.random() - 0.5), NMASK = NOISE.length - 1;
+
+// a colour [r, g, b] as one 32-bit number, to write a whole pixel at once (byte order: r, g, b, a)
+const pack = c => ((255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;
+const view32 = a => new Uint32Array(a.buffer, a.byteOffset, a.length >> 2);
+
 let frame = 0, lastNow = 0, lastError = '';
 
 // One frame. The next one is asked for first: if something goes wrong in this frame (a motif, a clip…),
@@ -50,18 +58,20 @@ function drawFrame(now) {
   const noiseAmt = Math.pow(settings.noise / 100, 2) * 0.5;   // curved: fine control on light noise
   // ORIGINAL look: the clip or motif keeps its own colours, just made of big pixels
   const original = settings.theme === 'Original' && have && (cut >= 0 || gen) && S.srcRGB && S.srcRGB.length === GW * GH * 4;
-  const src = S.srcRGB;
-  for (let y = 0; y < GH; y++) {
-    for (let x = 0; x < GW; x++) {
-      const i = y * GW + x, o = i * 4;
-      if (original) { d[o] = src[o]; d[o + 1] = src[o + 1]; d[o + 2] = src[o + 2]; d[o + 3] = 255; continue; }
-      let on = false;
-      if (have) {
-        const r = (Math.random() - 0.5) * noiseAmt;          // noise: edges fizz like Orchid V
-        on = cut < 0 ? lum[i] > .02 && lum[i] > BAYER[(y & 3) * 4 + (x & 3)] + r * .5 : lum[i] > cut + r;
+  const px = view32(d), ON = pack(th.on), OFF = pack(th.off);
+  if (original) {                                            // the source's own colours, fully opaque
+    const src = view32(S.srcRGB);
+    for (let i = 0; i < px.length; i++) px[i] = src[i] | 0xff000000;
+  } else if (!have) px.fill(OFF);                            // dark screen
+  else {
+    let n = (Math.random() * NOISE.length) | 0;
+    for (let y = 0, i = 0; y < GH; y++) {
+      const row = (y & 3) * 4;
+      for (let x = 0; x < GW; x++, i++) {
+        const r = NOISE[n++ & NMASK] * noiseAmt;           // noise: edges fizz like Orchid V
+        const on = cut < 0 ? lum[i] > .02 && lum[i] > BAYER[row + (x & 3)] + r * .5 : lum[i] > cut + r;
+        px[i] = on ? ON : OFF;
       }
-      const c = on ? th.on : th.off;
-      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
     }
   }
   S.lx.putImageData(S.img, 0, 0);
