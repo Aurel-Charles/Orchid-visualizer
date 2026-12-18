@@ -13,7 +13,7 @@
 // Note names: middle C = C3, like Ableton and Orchid V.
 import { settings } from '../store/settings.js';
 import { kbdStore } from '../store/live.js';
-import { NAMES } from './chords.js';
+import { NAMES, chordOf } from './chords.js';
 import { noteOn, noteOff } from './notes.js';
 import { log } from './log.js';
 
@@ -32,28 +32,6 @@ export const KEY_HELP = {
 // Orchid's 8 buttons, on the number keys 1–8
 export const PADS = ['Dim', 'Min', 'Maj', 'Sus', '6', 'm7', 'M7', '9'];
 const PAD_CODES = { Digit1: 'Dim', Digit2: 'Min', Digit3: 'Maj', Digit4: 'Sus', Digit5: '6', Digit6: 'm7', Digit7: 'M7', Digit8: '9' };
-
-// The chord's notes above the root, as Orchid plays them (checked on a real Orchid: project doc
-// "orchid-chord-notation"). Two chord types together make other chords (Maj + Sus = augmented…).
-function chordOf(pads) {
-  const has = p => pads.has(p);
-  let n = null;
-  if (has('Maj') && has('Min')) n = [0, 3, 4, 7];
-  else if (has('Maj') && has('Sus')) n = [0, 4, 8];        // C+  (augmented)
-  else if (has('Dim') && has('Sus')) n = [0, 7];           // C5  (power chord)
-  else if (has('Min') && has('Sus')) n = [0, 3, 5];        // Cmadd4
-  else if (has('Dim') && has('Min')) n = [0, 3, 7];        // Orchid sends a plain minor chord
-  else if (has('Maj')) n = [0, 4, 7];
-  else if (has('Min')) n = [0, 3, 7];
-  else if (has('Sus')) n = [0, 5, 7];
-  else if (has('Dim')) n = [0, 3, 6];
-  if (!n) return null;                                    // extensions alone do nothing, like on Orchid
-  if (has('m7')) n.push(10);
-  if (has('M7')) n.push(11);
-  if (has('6')) n.push(has('Dim') && has('Min') ? 8 : 9); // with Dim + Min, the 6 is a minor 6th
-  if (has('9')) n.push(14);
-  return n;
-}
 
 const VELS = [1, 20, 40, 60, 80, 100, 127];
 const down = new Map();                       // key held → the notes it plays [[channel, note], …]

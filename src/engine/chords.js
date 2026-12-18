@@ -75,3 +75,25 @@ export function nameChord(notes) {
   if (!best || best.extra > 1) return DISP[bass] + '?';
   return DISP[best.root] + best.suffix + (best.root === bass ? '' : '/' + DISP[bass]);
 }
+
+// Orchid's buttons held (a Set of 'Dim', 'Min', 'Maj', 'Sus', '6', 'm7', 'M7', '9') → the chord's notes above
+// the root, as Orchid plays them (checked on a real Orchid: project doc "orchid-chord-notation"). Two chord types together make other chords (Maj + Sus = augmented…).
+export function chordOf(pads) {
+  const has = p => pads.has(p);
+  let n = null;
+  if (has('Maj') && has('Min')) n = [0, 3, 4, 7];
+  else if (has('Maj') && has('Sus')) n = [0, 4, 8];        // C+  (augmented)
+  else if (has('Dim') && has('Sus')) n = [0, 7];           // C5  (power chord)
+  else if (has('Min') && has('Sus')) n = [0, 3, 5];        // Cmadd4
+  else if (has('Dim') && has('Min')) n = [0, 3, 7];        // Orchid sends a plain minor chord
+  else if (has('Maj')) n = [0, 4, 7];
+  else if (has('Min')) n = [0, 3, 7];
+  else if (has('Sus')) n = [0, 5, 7];
+  else if (has('Dim')) n = [0, 3, 6];
+  if (!n) return null;                                    // extensions alone do nothing, like on Orchid
+  if (has('m7')) n.push(10);
+  if (has('M7')) n.push(11);
+  if (has('6')) n.push(has('Dim') && has('Min') ? 8 : 9); // with Dim + Min, the 6 is a minor 6th
+  if (has('9')) n.push(14);
+  return n;
+}
