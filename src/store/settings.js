@@ -3,7 +3,8 @@
 //   import { settings, set, useSettings } from '../store/settings.js';
 //   settings.mode                 → read a setting (engine and components)
 //   set('mode', 'bliss')          → change it: saved, and every component using useSettings() redraws
-//   settings.cctv.wave = 50; touch()   → after changing a value inside cctv, folds… call touch()
+//   settings.cctv.wave = 50; touch()   → after changing a value inside cctv… call touch()
+//   setFold('midi', false)        → fold a menu section
 import { createStore } from './createStore.js';
 import { CCTV_DEFAULT, migrateCctv } from './cctv.js';
 
@@ -54,4 +55,6 @@ export function save() { try { localStorage.setItem(KEY, JSON.stringify(settings
 const store = createStore(settings);
 export function set(key, value) { settings[key] = value; save(); store.bump(); }
 export function touch() { save(); store.bump(); }
+// Fold or unfold a menu section (open: true / false). A new folds object, so components never change settings themselves.
+export function setFold(key, open) { set('folds', { ...settings.folds, [key]: open }); }
 export const useSettings = store.use;

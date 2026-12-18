@@ -1,5 +1,5 @@
 // The menu's building blocks, used by every section.
-import { useSettings, touch } from '../../store/settings.js';
+import { useSettings, setFold } from '../../store/settings.js';
 
 const Chevron = ({ size = 12 }) => (
   <svg width={size} height={size} viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
@@ -15,7 +15,7 @@ export function Section({ title, fold, children }) {
     </section>
   );
   const open = s.folds[fold] !== false;
-  const toggle = () => { s.folds[fold] = !open; touch(); };
+  const toggle = () => setFold(fold, !open);
   return (
     <section className={'sec fold' + (open ? '' : ' closed')}>
       <button className="sech" aria-expanded={open} onClick={toggle}><span>{title}</span><Chevron /></button>

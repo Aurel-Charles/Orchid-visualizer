@@ -1,6 +1,6 @@
 // The list of what plays in Bliss: your clips, then the built-in motifs (a sub-section that folds).
 // Tick to include in the rotation; NOW marks what is playing.
-import { useSettings, touch } from '../../store/settings.js';
+import { useSettings, setFold } from '../../store/settings.js';
 import { clipStore } from '../../store/live.js';
 import { S } from '../../engine/state.js';
 import { tickClip, removeClip } from '../../engine/clips.js';
@@ -28,7 +28,7 @@ export default function ClipList() {
       ))}
 
       <div className="subh">
-        <button className="subfold" aria-expanded={motifsOpen} onClick={() => { s.folds.motifs = !motifsOpen; touch(); }}>Motifs<Chevron size={10} /></button>
+        <button className="subfold" aria-expanded={motifsOpen} onClick={() => setFold('motifs', !motifsOpen)}>Motifs<Chevron size={10} /></button>
         <b>{MOTIFS.filter(motifOn).length} / {MOTIFS.length}</b>
         <span className="allnone">
           <button onClick={() => tickAllMotifs(true)}>All</button>

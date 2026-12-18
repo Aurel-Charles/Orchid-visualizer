@@ -1,25 +1,30 @@
 // CCTV effect: the analog tube's sliders, each with a tick box to switch it off without losing its value.
 // Double-click a number to type an exact slider position (0–100, decimals allowed).
 import { useState } from 'react';
-import { settings, useSettings, set, touch } from '../../store/settings.js';
+import { settings, useSettings, set } from '../../store/settings.js';
 import { CCTV_ROWS, CCTV_DEFAULT, fmtCctv } from '../../store/cctv.js';
 import { Section, Row, Switch, Range } from './controls.jsx';
 
 // keep the value within the slider, one decimal
 function setCctv(k, v, min, max) {
-  settings.cctv[k] = Math.round(Math.min(max, Math.max(min, v)) * 10) / 10;
-  touch();
+  set('cctv', { ...settings.cctv, [k]: Math.round(Math.min(max, Math.max(min, v)) * 10) / 10 });
+}
+
+// tick box: an effect switched off keeps its value
+function muteCctv(k, muted) {
+  const m = { ...settings.cctvMute };
+  if (muted) m[k] = true; else delete m[k];
+  set('cctvMute', m);
 }
 
 function CctvRow({ k, label, min, max, tip }) {
   const s = useSettings();
   const [typing, setTyping] = useState(null);         // the text being typed, or null
   const muted = !!s.cctvMute[k];
-  const mute = on => { if (on) delete s.cctvMute[k]; else s.cctvMute[k] = true; touch(); };
   const done = ok => { if (ok && typing !== '' && typing !== null) setCctv(k, +typing, min, max); setTyping(null); };
   return (
     <div className={'crow' + (muted ? ' off' : '')} title={tip}>
-      <input type="checkbox" checked={!muted} aria-label={label + ' on'} onChange={e => mute(e.target.checked)} />
+      <input type="checkbox" checked={!muted} aria-label={label + ' on'} onChange={e => muteCctv(k, !e.target.checked)} />
       <span className="lb">{label}</span>
       <span className="val" title="Double-click to type a value" onDoubleClick={() => setTyping(String(s.cctv[k]))}>
         {typing === null ? fmtCctv(k, s.cctv[k]) :
@@ -44,8 +49,8 @@ export default function CctvSection() {
       </div>
       <Row style={{ marginTop: 6 }}>
         {/* All off: untick all, values kept. Default reset: Aurel's tuning, all ticked */}
-        <button className="pill" onClick={() => { for (const k in s.cctv) s.cctvMute[k] = true; touch(); }}>All off</button>
-        <button className="pill" onClick={() => { s.cctv = { ...CCTV_DEFAULT }; s.cctvMute = {}; touch(); }}>Default reset</button>
+        <button className="pill" onClick={() => set('cctvMute', Object.fromEntries(Object.keys(settings.cctv).map(k => [k, true])))}>All off</button>
+        <button className="pill" onClick={() => { set('cctv', { ...CCTV_DEFAULT }); set('cctvMute', {}); }}>Default reset</button>
       </Row>
     </Section>
   );
