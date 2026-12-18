@@ -9,6 +9,7 @@ import Background, { pageColor } from './components/background/Background.jsx';
 import Screen from './components/Screen.jsx';
 import Corner from './components/Corner.jsx';
 import Menu from './components/menu/Menu.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 
 export default function App() {
   const s = useSettings();
@@ -30,10 +31,10 @@ export default function App() {
 
   return (
     <div className={classes} style={{ background: pageColor(s) }}>
-      <Background />
-      <Screen />
-      <Corner onOpenMenu={() => setMenuOpen(true)} />
-      <Menu onClose={() => setMenuOpen(false)} aligning={aligning} setAligning={setAligning} />
+      <ErrorBoundary silent><Background /></ErrorBoundary>
+      <ErrorBoundary name="The screen"><Screen /></ErrorBoundary>
+      <ErrorBoundary silent><Corner onOpenMenu={() => setMenuOpen(true)} /></ErrorBoundary>
+      <ErrorBoundary name="The menu"><Menu onClose={() => setMenuOpen(false)} aligning={aligning} setAligning={setAligning} /></ErrorBoundary>
       <div className="drop">Drop videos or photos here</div>
     </div>
   );

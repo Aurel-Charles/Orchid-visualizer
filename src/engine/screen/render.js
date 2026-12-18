@@ -12,13 +12,25 @@ import { curTheme } from './theme.js';
 import { setRes, resize } from './resolution.js';
 import { present } from './crt.js';
 import { setDT } from '../motifs/helpers.js';
+import { log } from '../log.js';
 
 // 4×4 ordered dithering (Bayer): turns greys into a regular pattern of on / off pixels (used by the motifs)
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
 
-let frame = 0, lastNow = 0;
+let frame = 0, lastNow = 0, lastError = '';
 
+// One frame. The next one is asked for first: if something goes wrong in this frame (a motif, a clip…),
+// the error goes to the MIDI log (once) and the screen keeps running, rather than freezing during a show.
 function render(now) {
+  frame = requestAnimationFrame(render);
+  try { drawFrame(now); }
+  catch (e) {
+    const msg = String(e && e.message || e);
+    if (msg !== lastError) { lastError = msg; log('! screen error: ' + msg); console.error(e); }
+  }
+}
+
+function drawFrame(now) {
   // real time since the last frame; at most 0.1 s, so coming back to a hidden tab doesn't make things jump
   S.dt = lastNow ? Math.min(0.1, Math.max(0, (now - lastNow) / 1000)) : 1 / 60;
   lastNow = now;
@@ -54,7 +66,6 @@ function render(now) {
   }
   S.lx.putImageData(S.img, 0, 0);
   present();
-  frame = requestAnimationFrame(render);
 }
 
 // Called by <Screen> when the canvas appears on the page, and when it goes
