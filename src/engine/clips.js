@@ -20,12 +20,18 @@ const newId = () => ++lastId;
 
 export const DEFAULT_CLIPS = [['clips/vinyl.mp4', 'Vinyl'], ['clips/orchid.mp4', 'Orchid'], ['clips/garden.mp4', 'Garden']];
 
-function newVideo(src, label) {
+// A muted video in the hidden bin: a file (src) or the webcam (srcObject)
+function hiddenVideo(props) {
   const v = document.createElement('video');
-  Object.assign(v, { src, muted: true, loop: true, playsInline: true, preload: 'auto' });
+  Object.assign(v, { muted: true, playsInline: true, ...props });
   v.style.width = '2px'; v.style.height = '2px';
-  v.onerror = () => log(`! clip ${label} can't be read by Chrome`);
   bin.appendChild(v);
+  return v;
+}
+
+function newVideo(src, label) {
+  const v = hiddenVideo({ src, loop: true, preload: 'auto' });
+  v.onerror = () => log(`! clip ${label} can't be read by Chrome`);
   return v;
 }
 
@@ -133,9 +139,15 @@ export function removeClip(i) {
   const c = S.clips[i]; if (!c) return;
   if (c.kind === 'cam') { setCam(false); return; }
   rememberDefault(c, 'defaultRemoved', true);
+  dropClip(i);
+  clipStore.bump();
+}
+
+// Take clip i out of the list: the screen goes dark if it was playing, and the index of what plays stays right
+function dropClip(i) {
+  const c = S.clips[i];
   if (c === current()) { stopClip(); S.clipShown = false; S.clipIndex = -1; } else if (S.clipIndex > i) S.clipIndex--;
   freeClip(c); S.clips.splice(i, 1);
-  clipStore.bump();
 }
 
 export function removeAllClips() {
@@ -152,19 +164,15 @@ export async function setCam(on) {
   const i = S.clips.findIndex(c => c.kind === 'cam');
   if (!on) {
     if (i >= 0) {
-      const c = S.clips[i]; freeClip(c);
-      if (S.clipIndex === i) { S.clipIndex = -1; S.clipShown = false; } else if (S.clipIndex > i) S.clipIndex--;
-      S.clips.splice(i, 1); log('Webcam off');
+      dropClip(i); log('Webcam off');
     }
     clipStore.bump(); return false;
   }
   if (i >= 0) return false;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
-    const v = document.createElement('video');
-    Object.assign(v, { srcObject: stream, muted: true, playsInline: true });
-    v.style.width = '2px'; v.style.height = '2px';
-    bin.appendChild(v); v.play().catch(() => {});
+    const v = hiddenVideo({ srcObject: stream });
+    v.play().catch(() => {});
     S.clips.push({ id: newId(), kind: 'cam', el: v, name: 'Webcam (live)', stream, on: true });
     log('Webcam on');
     clipStore.bump(); return true;

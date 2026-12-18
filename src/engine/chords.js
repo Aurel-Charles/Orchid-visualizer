@@ -4,6 +4,9 @@
 //   nameOrchid([60, 63, 67, 70], 48)  →  "Cm[7]"     ([ ] = small and raised on screen)
 
 export const NAMES = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];          // Orchid's spelling (for the log)
+// MIDI note number → name, middle C = C3 like Ableton and Orchid V: 60 → "C3"
+export const noteName = n => NAMES[n % 12] + (Math.floor(n / 12) - 2);
+
 // On screen, Orchid writes accidentals small and raised: D♭, F♯. [ ] = superscript.
 export const DISP = ['C','D[♭]','D','E[♭]','E','F','F[♯]','G','A[♭]','A','B[♭]','B'];
 const CHORDS = [

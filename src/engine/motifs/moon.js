@@ -1,14 +1,14 @@
 import { S } from '../state.js';
-import { M, DT, hash2, smooth, put, ink, isOrig, field, placeVoices, sinceKick } from './helpers.js';
+import { M, DT, hash2, smooth, put, isOrig, lastKick, newChord } from './helpers.js';
 
 // Moon: seas and craters, lit from the side. Its phase moves on an eighth of the cycle at each chord.
 // (v: the notes held, D: the colour picture to fill, e: how hard you play 0–1, k: 1 at each chord, then fading)
 export default function moon(v, D, e, k) {
-  const { GW, GH, t, lum, srcX, kicks } = S;   // the screen's size, the time, the buffers
+  const { GW, GH, t, lum } = S;   // what this motif uses from the shared state (engine/state.js)
   const N = GW * GH;
   let s = M.moon;
   if (!s) {                                             // per pixel, once: surface brightness and bumps
-    s = M.moon = { ph: 2.4, target: 2.4, lastK: kicks[kicks.length - 1], nx: new Float32Array(N), ny: new Float32Array(N), nz: new Float32Array(N), alb: new Float32Array(N), star: new Float32Array(N) };
+    s = M.moon = { ph: 2.4, target: 2.4, lastK: lastKick(), nx: new Float32Array(N), ny: new Float32Array(N), nz: new Float32Array(N), alb: new Float32Array(N), star: new Float32Array(N) };
     const R = GH * .4, cx = GW / 2, cy = GH / 2;
     // seas (dark plains), roughly where they are on the near side: x, y on the disc, size
     const MARIA = [[-.35, .4, .27], [.2, .42, .17], [.36, .12, .22], [.68, .3, .12], [.55, -.12, .14], [.33, -.27, .1], [-.6, .05, .36], [-.15, -.35, .18], [-.47, -.4, .1], [-.05, .12, .1]];
@@ -44,8 +44,7 @@ export default function moon(v, D, e, k) {
       const nl = Math.hypot(nx, ny, nz); s.nx[i] = nx / nl; s.ny[i] = ny / nl; s.nz[i] = nz / nl; s.alb[i] = Math.max(.15, a);
     }
   }
-  const kt = kicks[kicks.length - 1];
-  if (kt !== s.lastK) { s.lastK = kt; s.target += Math.PI / 4; }   // an eighth of the cycle per chord
+  if (newChord(s)) s.target += Math.PI / 4;   // an eighth of the cycle per chord
   s.ph += (s.target - s.ph) * (1 - Math.pow(.95, DT * 60));   // eases towards the new phase, same speed at any refresh rate
   let Lx = Math.sin(s.ph), Ly = .12, Lz = -Math.cos(s.ph); const ln = Math.hypot(Lx, Ly, Lz); Lx /= ln; Ly /= ln; Lz /= ln;
   const orig = isOrig();

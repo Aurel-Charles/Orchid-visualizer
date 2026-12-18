@@ -1,19 +1,18 @@
 import { S } from '../state.js';
-import { M, DT, hash2, smooth, put, ink, isOrig, field, placeVoices, sinceKick } from './helpers.js';
+import { M, DT, ink, isOrig, lastKick, newChord } from './helpers.js';
 
 // Orchid: phalaenopsis flowers on an arching stem. They sway, open a little more when you play harder,
 // let out pollen at each chord, and switch between white-with-pink-speckles and magenta-with-stripes.
 // (v: the notes held, D: the colour picture to fill, e: how hard you play 0–1, k: 1 at each chord, then fading)
 export default function orchid(v, D, e, k) {
-  const { GW, GH, t, lum, srcX, kicks } = S;   // the screen's size, the time, the buffers
+  const { GW, GH, t, srcX } = S;   // what this motif uses from the shared state (engine/state.js)
   const c = srcX, u = GH / 192;
-  const s = M.orchid || (M.orchid = { lastK: kicks[kicks.length - 1], var: 0, pol: [], spots: null,
+  const s = M.orchid || (M.orchid = { lastK: lastKick(), var: 0, pol: [], spots: null,
     bok: Array.from({ length: 9 }, () => [Math.random(), Math.random(), .05 + Math.random() * .1, Math.random() * 6]) });
   if (!s.spots) { let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     s.spots = Array.from({ length: 70 }, () => { const a = r(), b = r(); return [(b - .5) * 2, Math.pow(a, .7), .6 + r() * .9]; }); }
   const FL = [[.63, .42, 1, -.12], [.3, .7, .84, .15], [.26, .27, .68, -.25]];   // the flowers: x, y, size, tilt
-  const kt = kicks[kicks.length - 1];
-  if (kt !== s.lastK) { s.lastK = kt; s.var ^= 1;
+  if (newChord(s)) { s.var ^= 1;
     for (const [fx, fy, fs] of FL) for (let i = 0; i < 10; i++) { const a = Math.random() * 6.2832, sp = (15 + Math.random() * 40) * u * fs;
       s.pol.push({ x: fx * GW, y: fy * GH, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 8 * u, life: 1 }); } }
   const striped = s.var === 1;

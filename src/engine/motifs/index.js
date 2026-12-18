@@ -9,7 +9,7 @@
 import { S } from '../state.js';
 import { settings } from '../../store/settings.js';
 import { readLum } from '../screen/picture.js';
-import { M } from './helpers.js';
+import { M, sinceKick } from './helpers.js';
 import blobs from './blobs.js';
 import ripples from './ripples.js';
 import plasma from './plasma.js';
@@ -44,7 +44,7 @@ export function sampleGen() {
   if (held.length) S.lastVoices = held;                      // after release (Keep / Hold), the last notes stay
   const v = S.lastVoices, D = genBuf();
   const e = Math.min(1, v.reduce((a, x) => a + x.vel, 0) / 3);   // how much is played, 0–1
-  const k = Math.exp(-(S.t - S.kicks[S.kicks.length - 1]) * 5);  // 1 at each new chord, then fading
+  const k = Math.exp(-sinceKick() * 5);  // 1 at each new chord, then fading
   const pixels = GEN[MOTIFS[S.genMode]](v, D, e, k);
   if (pixels) S.srcRGB = D; else readLum();
 }

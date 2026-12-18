@@ -1,19 +1,17 @@
 import { S } from '../state.js';
-import { M, DT, hash2, smooth, put, ink, isOrig, field, placeVoices, sinceKick } from './helpers.js';
+import { M, DT, ink, lastKick, newChord } from './helpers.js';
 
 // Life: Conway's Game of Life. Cells live and die by themselves; each chord drops new seeds
 // where its notes are (C on the left … B on the right, high notes higher up).
 // (v: the notes held, D: the colour picture to fill, e: how hard you play 0–1, k: 1 at each chord, then fading)
 export default function life(v, D, e, k) {
-  const { GW, GH, t, lum, srcX, kicks } = S;   // the screen's size, the time, the buffers
+  const { GW, GH, t, srcX } = S;   // what this motif uses from the shared state (engine/state.js)
   const c = srcX, C = 56, R = 48, NC = C * R;
-  const s = M.life || (M.life = { a: new Uint8Array(NC), b: new Uint8Array(NC), glow: new Float32Array(NC), born: new Float32Array(NC), acc: 0, lastK: kicks[kicks.length - 1] });
+  const s = M.life || (M.life = { a: new Uint8Array(NC), b: new Uint8Array(NC), glow: new Float32Array(NC), born: new Float32Array(NC), acc: 0, lastK: lastKick() });
   if (!s.started) { s.started = true; for (let i = 0; i < NC; i++) if (Math.random() < .22) { s.a[i] = 1; s.glow[i] = 1; s.born[i] = t; } }
   const PAT = [[[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]], [[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], [[1, 0], [3, 1], [0, 2], [1, 2], [4, 2], [5, 2], [6, 2]],
     [[6, 0], [0, 1], [1, 1], [1, 2], [5, 2], [6, 2], [7, 2]], [[1, 0], [4, 0], [0, 1], [0, 2], [4, 2], [0, 3], [1, 3], [2, 3], [3, 3]]];
-  const kt = kicks[kicks.length - 1];
-  if (kt !== s.lastK) {                                  // seeds: C on the left … B on the right, high notes higher up
-    s.lastK = kt;
+  if (newChord(s)) {                                     // seeds: C on the left … B on the right, high notes higher up
     for (const p of v) {
       const P = PAT[Math.floor(Math.random() * PAT.length)], fx = Math.random() < .5 ? 1 : -1, fy = Math.random() < .5 ? 1 : -1, sw = Math.random() < .5;
       const ox = Math.floor(((p.note % 12) + .5) / 12 * C), oy = Math.floor(R * (1 - Math.min(1, Math.max(0, (p.note - 30) / 66))));

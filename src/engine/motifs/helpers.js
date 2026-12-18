@@ -28,8 +28,16 @@ export function ink(rgb, l, a = 1) {
 // Write one pixel's colour into a picture D (4 numbers per pixel: red, green, blue, opacity)
 export function put(D, i, r, g, b) { const o = i * 4; D[o] = r; D[o + 1] = g; D[o + 2] = b; D[o + 3] = 255; }
 
-// Seconds since the last chord
-export const sinceKick = () => S.t - S.kicks[S.kicks.length - 1];
+// The time of the last chord, and the seconds since
+export const lastKick = () => S.kicks[S.kicks.length - 1];
+export const sinceKick = () => S.t - lastKick();
+
+// True once per new chord, for a motif's state s (which starts with lastK: lastKick())
+export function newChord(s) {
+  if (s.lastK === lastKick()) return false;
+  s.lastK = lastKick();
+  return true;
+}
 
 // Blobs, Ripples: one light per note, around the screen by pitch
 export function placeVoices(v) {

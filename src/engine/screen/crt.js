@@ -14,9 +14,14 @@ import FRAG from './crt.frag.glsl?raw';
 let gl = null, crt = null, ctx2d = null;
 let phase = 0, wavePhase = 0;             // where the sweeping band and the screen wave are
 
-const UNIFORMS = ['uPix', 'uSoft', 'uGrid', 'uFx', 'uOut', 'uTime', 'uCell', 'uGapFrac', 'uFlick', 'uGapTint', 'uGapMix', 'uTear', 'uSpeed', 'uWidth', 'uBright',
-  'uBend', 'uBendFreq', 'uBendShape', 'uRagged', 'uRagSize', 'uRagDensity', 'uRagSpeed', 'uRagDir', 'uSteps', 'uWave', 'uSkew', 'uScan', 'uGrain', 'uVig', 'uCurve', 'uGlow', 'uSplit',
-  'uGlitch', 'uShape', 'uRoll', 'uRad', 'uCurveX', 'uCurveY', 'uOverscan', 'uWaveCount', 'uWavePhase'];
+// The CCTV sliders sent straight to the shader: [uniform, setting]
+const SLIDER_UNIFORMS = [['uTear', 'tear'], ['uSpeed', 'speed'], ['uWidth', 'width'], ['uBright', 'bright'], ['uBend', 'bend'],
+  ['uBendFreq', 'bendFreq'], ['uBendShape', 'bendShape'], ['uRagged', 'ragged'], ['uRagSize', 'ragSize'], ['uRagDensity', 'ragDensity'],
+  ['uRagSpeed', 'ragSpeed'], ['uRagDir', 'ragDir'], ['uSteps', 'steps'], ['uWave', 'wave'], ['uSkew', 'skew'], ['uScan', 'scan'],
+  ['uGrain', 'grain'], ['uVig', 'vignette'], ['uCurve', 'curve'], ['uGlow', 'glow'], ['uSplit', 'split']];
+// …and the others, worked out in present()
+const UNIFORMS = ['uPix', 'uSoft', 'uGrid', 'uFx', 'uOut', 'uTime', 'uCell', 'uGapFrac', 'uFlick', 'uGapTint', 'uGapMix', 'uGlitch',
+  'uShape', 'uRoll', 'uRad', 'uCurveX', 'uCurveY', 'uOverscan', 'uWaveCount', 'uWavePhase', ...SLIDER_UNIFORMS.map(([u]) => u)];
 
 function initCRT(canvas) {
   gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false });
@@ -92,10 +97,7 @@ export function present() {
   gl.uniform1f(U.uShape, settings.shape === 'tv' || settings.shape === 'computer' ? 1 : 0);   // both have a rounded tube
   gl.uniform1f(U.uRad, tubeRadius() * (devicePixelRatio || 1));
   gl.uniform1f(U.uFlick, 1 - q('flicker') * 0.3 * Math.random());
-  for (const [u, k] of [['uTear', 'tear'], ['uSpeed', 'speed'], ['uWidth', 'width'], ['uBright', 'bright'], ['uBend', 'bend'], ['uBendFreq', 'bendFreq'], ['uBendShape', 'bendShape'],
-    ['uRagged', 'ragged'], ['uRagSize', 'ragSize'], ['uRagDensity', 'ragDensity'], ['uRagSpeed', 'ragSpeed'], ['uRagDir', 'ragDir'],
-    ['uSteps', 'steps'], ['uWave', 'wave'], ['uSkew', 'skew'], ['uScan', 'scan'], ['uGrain', 'grain'], ['uVig', 'vignette'],
-    ['uCurve', 'curve'], ['uGlow', 'glow'], ['uSplit', 'split']]) gl.uniform1f(U[u], q(k));
+  for (const [u, k] of SLIDER_UNIFORMS) gl.uniform1f(U[u], q(k));
   // random glitch: now and then a few lines jump sideways (as often per second at any refresh rate)
   if (Math.random() < q('glitch') * 0.3 * S.dt * 60) gl.uniform3f(U.uGlitch, Math.random(), (1 + Math.random() * 3) / S.GH, (Math.random() - .5) * 2 * C.glitchPx / 224);
   else gl.uniform3f(U.uGlitch, -1, 0, 0);

@@ -13,7 +13,7 @@
 // Note names: middle C = C3, like Ableton and Orchid V.
 import { settings } from '../store/settings.js';
 import { kbdStore } from '../store/live.js';
-import { NAMES, chordOf } from './chords.js';
+import { noteName, chordOf } from './chords.js';
 import { noteOn, noteOff } from './notes.js';
 import { log } from './log.js';
 
@@ -35,7 +35,6 @@ const PAD_CODES = { Digit1: 'Dim', Digit2: 'Min', Digit3: 'Maj', Digit4: 'Sus', 
 
 const VELS = [1, 20, 40, 60, 80, 100, 127];
 const down = new Map();                       // key held → the notes it plays [[channel, note], …]
-export const noteName = n => NAMES[n % 12] + (Math.floor(n / 12) - 2);   // 60 → "C3"
 
 // Shown in the menu (kbdStore): octave 3 → the first key plays C3 (middle C, MIDI 60); the pads held
 export const kbdState = kbdStore.value;
