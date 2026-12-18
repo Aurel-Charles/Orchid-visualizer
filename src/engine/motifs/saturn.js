@@ -1,11 +1,11 @@
 import { S } from '../state.js';
-import { M, DT, hash2, smooth, put, ink, isOrig, field, placeVoices, sinceKick } from './helpers.js';
+import { M, DT, hash2, smooth, put, isOrig } from './helpers.js';
 
 // Saturn: the banded planet and its rings, each casting its shadow on the other.
 // A little moon goes round, faster when you play.
 // (v: the notes held, D: the colour picture to fill, e: how hard you play 0–1, k: 1 at each chord, then fading)
 export default function saturn(v, D, e, k) {
-  const { GW, GH, t, lum, srcX, kicks } = S;   // the screen's size, the time, the buffers
+  const { GW, GH, t, lum } = S;   // what this motif uses from the shared state (engine/state.js)
   const N = GW * GH;
   const s = M.saturn || (M.saturn = { m: 0, star: null });
   if (!s.star) { s.star = new Float32Array(N); for (let py = 0, i = 0; py < GH; py++) for (let px = 0; px < GW; px++, i++) { const h = hash2(Math.floor(px * 192 / GH) + 3, Math.floor(py * 192 / GH)); s.star[i] = h > .993 ? h : 0; } }

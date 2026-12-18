@@ -1,12 +1,12 @@
 import { S } from '../state.js';
-import { M, DT, hash2, smooth, put, ink, isOrig, field, placeVoices, sinceKick } from './helpers.js';
+import { M, DT, hash2, smooth, put, isOrig } from './helpers.js';
 import { LAND } from './land.js';
 
 // Earth: the planet turning, lit by the sun, with a soft dusk and city lights on the night side.
 // It turns faster when you play harder. The continents come from land.js.
 // (v: the notes held, D: the colour picture to fill, e: how hard you play 0–1, k: 1 at each chord, then fading)
 export default function earth(v, D, e, k) {
-  const { GW, GH, t, lum, srcX, kicks } = S;   // the screen's size, the time, the buffers
+  const { GW, GH, t, lum } = S;   // what this motif uses from the shared state (engine/state.js)
   const N = GW * GH;
   let s = M.earth;
   if (!s) {                                             // per pixel, once: where it lands on the globe

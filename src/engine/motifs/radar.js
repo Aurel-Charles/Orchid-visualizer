@@ -1,11 +1,11 @@
 import { S } from '../state.js';
-import { M, DT, hash2, smooth, put, ink, isOrig, field, placeVoices, sinceKick } from './helpers.js';
+import { M, DT, ink } from './helpers.js';
 
 // Radar: the beam sweeps round; each note held is a blip (direction = which note, distance = how high).
 // Each chord sends a ping out from the centre.
 // (v: the notes held, D: the colour picture to fill, e: how hard you play 0–1, k: 1 at each chord, then fading)
 export default function radar(v, D, e, k) {
-  const { GW, GH, t, lum, srcX, kicks } = S;   // the screen's size, the time, the buffers
+  const { GW, GH, t, srcX, kicks } = S;   // what this motif uses from the shared state (engine/state.js)
   const c = srcX, u = GH / 192, cx = GW / 2, cy = GH / 2, R = GH * .41;
   const s = M.radar || (M.radar = { a: -Math.PI / 2 });
   const speed = 2.2 + 2.5 * e;

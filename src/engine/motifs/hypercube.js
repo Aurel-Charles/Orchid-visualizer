@@ -1,10 +1,10 @@
 import { S } from '../state.js';
-import { M, DT, hash2, smooth, put, ink, isOrig, field, placeVoices, sinceKick } from './helpers.js';
+import { M, DT, ink } from './helpers.js';
 
 // Hypercube: a cube in four dimensions (a tesseract) turning; faster when you play harder.
 // (v: the notes held, D: the colour picture to fill, e: how hard you play 0–1, k: 1 at each chord, then fading)
 export default function hypercube(v, D, e, k) {
-  const { GW, GH, t, lum, srcX, kicks } = S;   // the screen's size, the time, the buffers
+  const { GW, GH, srcX } = S;   // what this motif uses from the shared state (engine/state.js)
   const c = srcX, u = GH / 192, cx = GW / 2, cy = GH / 2;
   const s = M.cube || (M.cube = { a: 0, b: 0, c: 0 });
   s.a += DT * (.35 + 1.1 * e + 1.5 * k); s.b += DT * (.22 + .6 * e); s.c += DT * .13;

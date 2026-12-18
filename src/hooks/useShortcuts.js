@@ -33,5 +33,5 @@ export default function useShortcuts({ setMenuOpen, setClean, setDragging }) {
       removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp); removeEventListener('blur', kbdAllUp);
       removeEventListener('dragover', onDragOver); removeEventListener('dragleave', onDragLeave); removeEventListener('drop', onDrop);
     };
-  }, []);
+  }, [setMenuOpen, setClean, setDragging]);   // React's state setters: they never change, so this runs once
 }

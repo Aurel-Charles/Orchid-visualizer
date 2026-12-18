@@ -43,14 +43,17 @@ try {
   Object.assign(settings, saved, { cctv: { ...CCTV_DEFAULT, ...(saved.cctv || {}) } });
   // Colour split goes twice as far now: a saved value moves down a bit so the picture stays the same
   if (saved.cctv && saved.cctv.split != null && !saved.splitX2) settings.cctv.split = Math.round(saved.cctv.split * Math.SQRT1_2 * 10) / 10;
-} catch {}
+} catch { /* nothing saved yet, or unreadable: keep the defaults */ }
 if (!settings.noiseCurve) {               // Noise slider is curved now: keep the same amount of noise
   settings.noise = Math.round(Math.sqrt((settings.noise ?? 40) / 100) * 1000) / 10; settings.noiseCurve = 1;
 }
 settings.cctvCurves = 1; settings.splitX2 = 1;
 save();
 
-export function save() { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch {} }
+export function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(settings)); }
+  catch { /* storage full or blocked (private window): the settings still work, they just aren't kept */ }
+}
 
 const store = createStore(settings);
 export function set(key, value) { settings[key] = value; save(); store.bump(); }
