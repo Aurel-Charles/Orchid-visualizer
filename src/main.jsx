@@ -3,6 +3,7 @@
 //  screen's animation loop and the MIDI connection twice.)
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import './styles/fonts.css';
 import './styles/base.css';
 
 createRoot(document.getElementById('root')).render(<App />);
