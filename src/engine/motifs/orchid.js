@@ -67,7 +67,7 @@ export default function orchid(v, D, e, k) {
   c.restore();
   c.save();                                              // pollen
   s.pol = s.pol.filter(p => (p.life -= DT * .6) > 0);
-  for (const p of s.pol) { p.vy += 18 * u * DT; p.vx *= .985; p.x += p.vx * DT; p.y += p.vy * DT;
+  for (const p of s.pol) { p.vy += 18 * u * DT; p.vx *= Math.pow(.985, DT * 60); p.x += p.vx * DT; p.y += p.vy * DT;
     c.fillStyle = ink([255, 230, 120], .9, p.life); c.beginPath(); c.arc(p.x, p.y, 1.3 * u, 0, 6.2832); c.fill(); }
   c.restore();
   return false;

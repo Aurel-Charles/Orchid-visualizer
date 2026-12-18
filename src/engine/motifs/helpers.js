@@ -2,7 +2,10 @@
 import { S } from '../state.js';
 import { settings } from '../../store/settings.js';
 
-export const DT = 1 / 60;                 // one frame, in seconds
+// One frame, in seconds: the real time since the previous frame, set by the render loop each frame,
+// so motifs move at the same speed on a 60 Hz or a 120 Hz screen.
+export let DT = 1 / 60;
+export function setDT(dt) { DT = dt; }
 
 // Each motif keeps its own state here (M.earth, M.moon…). Emptied when the Pixels size changes.
 export const M = {};

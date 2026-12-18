@@ -1,4 +1,5 @@
-// The animation loop: 60 times a second, make the picture and draw it.
+// The animation loop: at each screen refresh (60 or 120 times a second), make the picture and draw it.
+// Everything that moves uses the real time between frames (S.dt), so speeds are the same at any refresh rate.
 //   1. the source picture: chord name (Chord mode), clip or motif (Bliss)  → S.lum, S.srcRGB
 //   2. the pixel screen: each pixel on or off (or its colour, ORIGINAL look) → S.lowC
 //   3. the tube on top (crt.js) → the canvas on the page
@@ -10,14 +11,18 @@ import { sampleChord } from './chordText.js';
 import { curTheme } from './theme.js';
 import { setRes, resize } from './resolution.js';
 import { present } from './crt.js';
+import { setDT } from '../motifs/helpers.js';
 
 // 4×4 ordered dithering (Bayer): turns greys into a regular pattern of on / off pixels (used by the motifs)
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
 
-let frame = 0;
+let frame = 0, lastNow = 0;
 
-function render() {
-  S.t += 1 / 60;
+function render(now) {
+  // real time since the last frame; at most 0.1 s, so coming back to a hidden tab doesn't make things jump
+  S.dt = lastNow ? Math.min(0.1, Math.max(0, (now - lastNow) / 1000)) : 1 / 60;
+  lastNow = now;
+  S.t += S.dt; setDT(S.dt);
   const { GW, GH, lum } = S, th = curTheme(), d = S.img.data;
   let have = false, cut = 0.5, gen = false;
   if (settings.mode === 'chord' && S.chordText && (S.lit || S.clipShown)) { sampleChord(S.chordText); have = true; }
@@ -58,6 +63,7 @@ export function startScreen(canvas) {
   setRes(settings.res);
   addEventListener('resize', resize);
   cancelAnimationFrame(frame);
+  lastNow = 0;
   frame = requestAnimationFrame(render);
 }
 

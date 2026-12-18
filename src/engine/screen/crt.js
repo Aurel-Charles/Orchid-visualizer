@@ -62,9 +62,9 @@ export function present() {
   const U = crt.u;
   // the band's position moves by speed × time, so changing Speed never makes it jump
   const span = 1 + q('width') * .6;
-  phase = (phase + q('speed') / 60) % (1 + span);
+  phase = (phase + q('speed') * S.dt) % (1 + span);
   gl.uniform1f(U.uRoll, phase - span / 2);
-  wavePhase = (wavePhase + q('waveSpeed') * 6.2832 / 60) % 6.2832;
+  wavePhase = (wavePhase + q('waveSpeed') * 6.2832 * S.dt) % 6.2832;
   gl.uniform1f(U.uWavePhase, wavePhase);
   gl.uniform1f(U.uWaveCount, q('waveCount'));
   gl.uniform1f(U.uCurveX, q('curveX')); gl.uniform1f(U.uCurveY, q('curveY')); gl.uniform1f(U.uOverscan, q('overscan'));
@@ -96,8 +96,8 @@ export function present() {
     ['uRagged', 'ragged'], ['uRagSize', 'ragSize'], ['uRagDensity', 'ragDensity'], ['uRagSpeed', 'ragSpeed'], ['uRagDir', 'ragDir'],
     ['uSteps', 'steps'], ['uWave', 'wave'], ['uSkew', 'skew'], ['uScan', 'scan'], ['uGrain', 'grain'], ['uVig', 'vignette'],
     ['uCurve', 'curve'], ['uGlow', 'glow'], ['uSplit', 'split']]) gl.uniform1f(U[u], q(k));
-  // random glitch: now and then a few lines jump sideways
-  if (Math.random() < q('glitch') * 0.3) gl.uniform3f(U.uGlitch, Math.random(), (1 + Math.random() * 3) / S.GH, (Math.random() - .5) * 2 * C.glitchPx / 224);
+  // random glitch: now and then a few lines jump sideways (as often per second at any refresh rate)
+  if (Math.random() < q('glitch') * 0.3 * S.dt * 60) gl.uniform3f(U.uGlitch, Math.random(), (1 + Math.random() * 3) / S.GH, (Math.random() - .5) * 2 * C.glitchPx / 224);
   else gl.uniform3f(U.uGlitch, -1, 0, 0);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }

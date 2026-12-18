@@ -46,7 +46,7 @@ export default function moon(v, D, e, k) {
   }
   const kt = kicks[kicks.length - 1];
   if (kt !== s.lastK) { s.lastK = kt; s.target += Math.PI / 4; }   // an eighth of the cycle per chord
-  s.ph += (s.target - s.ph) * .05;
+  s.ph += (s.target - s.ph) * (1 - Math.pow(.95, DT * 60));   // eases towards the new phase, same speed at any refresh rate
   let Lx = Math.sin(s.ph), Ly = .12, Lz = -Math.cos(s.ph); const ln = Math.hypot(Lx, Ly, Lz); Lx /= ln; Ly /= ln; Lz /= ln;
   const orig = isOrig();
   for (let i = 0; i < N; i++) {

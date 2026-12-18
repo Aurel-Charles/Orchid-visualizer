@@ -20,8 +20,9 @@ export const S = {
   // the pixel screen before the tube effect
   lowC: document.createElement('canvas'), lx: null, img: null,
 
-  // time, in seconds (+1/60 each frame), and the times of the last chords (motifs react to them)
-  t: 0, kicks: [-99],
+  // time, in seconds, and the time since the previous frame (dt: 1/60 at 60 Hz, 1/120 on a 120 Hz screen),
+  // and the times of the last chords (motifs react to them)
+  t: 0, dt: 1 / 60, kicks: [-99],
 
   // notes held, by "channel:note" → { ch, note, vel 0–1 }
   held: new Map(),
