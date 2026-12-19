@@ -1,134 +1,277 @@
-# Orchid Pixel Screen — version React
+# Orchid Pixel Screen (React)
 
-L'écran pixel d'Orchid V (modes Chord et Bliss), piloté par ton Orchid en Web MIDI.
-C'est la même page que `orchid-pixel-screen.html`, découpée en petits fichiers avec React et Vite.
+[![CI](https://github.com/Aurel-Charles/Orchid-visualizer/actions/workflows/ci.yml/badge.svg)](https://github.com/Aurel-Charles/Orchid-visualizer/actions/workflows/ci.yml)
 
-## Lancer
+A recreation of the Orchid V pixel screen in the browser, driven live by an Orchid over Web MIDI.
+It is the React + Vite rewrite of `orchid-pixel-screen.html`: same look and behaviour, split into small files.
 
-Il faut **Node.js** (vérifier dans le Terminal : `node -v`).
+- **Chord mode** shows the name of the chord you play, stretched across the whole screen, written the way Orchid
+  writes it.
+- **Bliss mode** plays your clips (videos, photos, webcam) and 10 animated motifs (Blobs, Ripples, Plasma, Earth,
+  Moon, Saturn, Hypercube, Radar, Life, Orchid) that react to the notes you hold.
+- **Looks**: screen colours (ORC-1, N20…), pixel size, noise, a TV or Computer frame, a background, and a CRT tube
+  effect (curvature, scanlines, glow…) drawn by a WebGL shader.
+- **No Orchid?** The computer keyboard works as one (keys 1–8 are the chord pads), and the Demo button plays by
+  itself.
+
+## Requirements
+
+- **Node.js** 20.19+ or 22.12+ to develop (`node -v` to check).
+- A browser with **Web MIDI** and **WebGL2**: Chrome or Edge. Safari has no Web MIDI, so the Orchid cannot drive the
+  screen there (the computer keyboard and the Demo still work).
+
+## Getting started
 
 ```bash
-cd "/Users/aurel/Documents/Claude/Projects/Telepathic Instruments/orchid-pixel-screen-react"
-npm install        # une seule fois : installe React et Vite dans node_modules/
-npm run dev        # lance la page : ouvre http://localhost:5173 dans Chrome
+npm install        # once: installs the dependencies into node_modules/
+npm run dev        # starts the dev server: open http://localhost:5173 in Chrome
 ```
 
-Pendant `npm run dev`, chaque fichier que tu modifies et enregistres se met à jour tout de suite dans Chrome.
-`Ctrl + C` dans le Terminal arrête le serveur.
+While `npm run dev` runs, every file you save is reloaded in the browser straight away. `Ctrl + C` stops it.
 
 ```bash
-npm run build      # fabrique dist/index.html : un seul fichier, qui s'ouvre d'un double-clic
+npm run build      # builds dist/index.html: one single file that opens with a double-click
 ```
 
-```bash
-npm test           # vérifie les noms d'accords et les courbes CCTV (fichiers *.test.js)
-npm run lint       # cherche les erreurs et le code inutilisé (ESLint)
-npm run format     # remet le code en forme, toujours de la même façon (Prettier)
+| Command              | What it does                                                       |
+| -------------------- | ------------------------------------------------------------------ |
+| `npm test`           | runs the tests (`*.test.js`): chord names and CCTV curves          |
+| `npm run test:watch` | the same, rerun on every save                                      |
+| `npm run lint`       | looks for errors and unused code (ESLint)                          |
+| `npm run format`     | formats the code (Prettier); `npm run format:check` only checks it |
+
+**CI**: on every push to `main` and every pull request, GitHub Actions runs the tests, the lint, the format check
+and the build (`.github/workflows/ci.yml`). It only checks; it never deploys.
+
+**Settings** are saved in the browser (`localStorage`, key `orchid-pixel-screen`). The built page
+(`dist/index.html`) and the old `orchid-pixel-screen.html` share them; the dev server (localhost) has its own.
+
+### Shortcuts
+
+| Key        | Action                         |
+| ---------- | ------------------------------ |
+| `Esc`      | close the menu                 |
+| `Enter`    | fullscreen                     |
+| `Space`    | hide everything but the screen |
+| `Tab`      | switch Chord / Bliss           |
+| drop files | add clips                      |
+
+Computer keyboard as an Orchid (when enabled in the menu): `1 2 3 4` = Dim, Min, Maj, Sus; `5 6 7 8` = 6, m7, M7, 9;
+the letter rows are a piano (QWERTY or AZERTY); `Z` / `X` octave, `C` / `V` velocity. Details at the top of
+`src/engine/keyboard.js`.
+
+## How it works
+
+Two parts talk to each other:
+
+- **The engine** (`src/engine/`): plain JavaScript, no React. It listens to MIDI, names the chord, picks the clip
+  or motif, and draws the screen 60 times a second. It must be fast, so it stays outside React.
+- **The interface** (`src/components/`): React components for the menu, the TV / Computer frames and the
+  background.
+
+Between them, the **stores** (`src/store/`): the saved settings and the live state (clips, MIDI, log). The engine
+reads and changes them; when it changes one it calls `bump()`, and the components that use it re-render.
+
+Orchid sends chord notes on MIDI channel 3, the bass on channel 2 and performed notes (arp, strum) on channel 1.
+
+Each frame is made in three steps (`src/engine/screen/render.js`):
+
+1. **The source picture**, small (224 × 192 at Fine): the chord name, the clip or the motif, read as a brightness
+   per pixel (`S.lum`, 0–1).
+2. **The pixel screen**: each pixel on or off, in the colours of the current look.
+3. **The tube** (CCTV effect): a WebGL2 shader draws the screen full size with curvature, scanlines, glow…
+
+Animation uses the real time between frames (`S.dt`, and `DT` in motifs), so it runs at the same speed on a 60 Hz
+or a 120 Hz screen. An error in a motif is logged once and the loop carries on; each part of the interface has its
+own error boundary.
+
+## Files
+
 ```
-
-Tes réglages sont gardés dans le navigateur. La page construite (`dist/index.html`) et l'ancienne
-(`orchid-pixel-screen.html`) partagent les mêmes réglages. La page de `npm run dev` (adresse localhost)
-a les siens.
-
-## Comment ça marche, en bref
-
-Deux parties qui se parlent :
-
-- **Le moteur** (`src/engine/`) : du JavaScript classique, sans React. Il reçoit le MIDI, trouve le nom
-  de l'accord, choisit le clip ou le motif, et dessine l'écran 60 fois par seconde. Il doit être rapide,
-  donc il ne passe pas par React.
-- **L'interface** (`src/components/`) : les composants React. Le menu, les cadres TV / Computer, le fond.
-
-Entre les deux, les **stores** (`src/store/`) : les réglages (sauvegardés) et l'état en direct (liste des
-clips, MIDI, journal). Le moteur lit et change ces valeurs ; quand il les change, il appelle `bump()` et
-les composants qui les utilisent se redessinent.
-
-Chaque image à l'écran se fait en 3 étapes (`src/engine/screen/render.js`) :
-
-1. **l'image source**, petite (224 × 192 en Fine) : le nom d'accord, le clip ou le motif → sa luminosité
-   pixel par pixel (`S.lum`)
-2. **l'écran pixel** : chaque pixel allumé ou éteint, dans les couleurs de la vue (ORC-1, N20…)
-3. **le tube** (effet CCTV) : un shader WebGL qui dessine l'écran en grand avec la courbure, le balayage,
-   les lignes, la lueur…
-
-## Les fichiers
-
-```
-index.html                    la page vide où React s'installe
-public/                       copié tel quel dans le site : clips/ (vidéos par défaut), robots.txt, _headers
-vite.config.js                réglages de Vite (build en un seul fichier)
-package.json                  le nom du projet, ses commandes et ses dépendances
-eslint.config.js              les règles d'ESLint (npm run lint)
-.prettierrc.json              la mise en forme du code (npm run format)
+index.html                    the empty page React mounts into
+public/                       copied as is: clips/ (default videos), robots.txt, _headers
+vite.config.js                Vite settings (single-file build)
+eslint.config.js              ESLint rules
+.prettierrc.json              Prettier settings
+.github/workflows/ci.yml      the CI: tests, lint, format check, build
 
 src/
-  main.jsx                    démarre React
-  App.jsx                     la page entière : fond, écran, coin, menu ; les classes qui changent l'aspect
+  main.jsx                    starts React
+  App.jsx                     the whole page: background, screen, corner, menu
 
-  store/                      les données partagées
-    createStore.js            le petit outil « store » (valeur + bump + use)
-    settings.js               tous les réglages, chargés et sauvegardés (localStorage)
-    cctv.js                   les curseurs de l'effet CCTV : courbes, valeurs par défaut, libellés
-    live.js                   l'état en direct : clips, MIDI, journal, fichiers du fond
+  store/                      shared data
+    createStore.js            the tiny store (value + bump + use)
+    settings.js               every setting, loaded and saved (localStorage)
+    cctv.js                   the CCTV sliders: curves, defaults, labels
+    live.js                   live state: clips, MIDI, log, background files
 
-  engine/                     le moteur (sans React)
-    state.js                  S : l'état commun (taille de l'écran, notes tenues, clips, temps…)
-    chords.js                 les noms d'accords, notés comme sur Orchid, et les notes de chaque bouton
-    chords.test.js            les tests des noms d'accords (npm test)
-    notes.js                  notes reçues → nom d'accord, « nouvel accord », écran allumé / éteint
-    clips.js                  vidéos, photos, webcam, et la rotation clips + motifs
-    actions.js                ce que font certains boutons du menu (mode, relâchement, taille, ajout de clips…)
-    midi.js                   trouver Orchid et écouter ses messages
-    keyboard.js               le clavier d'ordinateur comme Orchid V : 1–8 = boutons d'accord, lettres = notes
-    log.js                    le journal MIDI du menu
-    demo.js                   le bouton Demo
+  engine/                     the engine (no React)
+    state.js                  S: the shared state (screen size, notes held, clips, time…)
+    chords.js                 chord naming, Orchid style, and the notes of each pad
+    notes.js                  notes in → chord name, "new chord", screen on / off
+    clips.js                  videos, photos, webcam, and the clips + motifs rotation
+    actions.js                what some menu buttons do (mode, release, size, adding clips…)
+    midi.js                   finds the Orchid and listens to it
+    keyboard.js               the computer keyboard as an Orchid
+    log.js                    the MIDI log shown in the menu
+    demo.js                   the Demo button
     screen/
-      render.js               la boucle d'animation (les 3 étapes)
-      resolution.js           Pixels (Off / Fine / Medium / Coarse) et taille à l'écran
-      theme.js                les couleurs des vues
-      chordText.js            le nom d'accord étiré sur tout l'écran
-      picture.js              lit l'image source (couleurs + luminosité)
-      crt.js                  envoie l'écran et les réglages au shader
-      crt.vert.glsl           le shader (partie sommets : un simple rectangle)
-      crt.frag.glsl           le shader (partie pixels) : tout l'effet tube
+      render.js               the animation loop (the three steps)
+      resolution.js           pixel size (Off / Fine / Medium / Coarse) and on-screen size
+      theme.js                the colours of each look
+      chordText.js            the chord name stretched across the screen
+      picture.js              reads the source picture (colours + brightness)
+      crt.js                  sends the screen and the settings to the shader
+      crt.vert.glsl           the shader, vertex part (a plain rectangle)
+      crt.frag.glsl           the shader, pixel part: the whole tube effect
     motifs/
-      index.js                la liste des motifs (pour en ajouter un : voir en haut du fichier)
-      helpers.js              outils communs (couleurs, flou, aléatoire fixe…)
-      land.js                 la carte des continents (pour la Terre)
-      blobs.js … orchid.js    un fichier par motif
+      index.js                the motif list (GEN) and how a motif is drawn each frame
+      helpers.js              shared tools (DT, M, ink, field, newChord…)
+      land.js                 the continents map (for Earth)
+      blobs.js … orchid.js    one file per motif
 
-  components/                 l'interface React
-    ErrorBoundary.jsx         si une partie de l'interface plante : un message à sa place, pas une page blanche
-    Screen.jsx                le canvas + démarrage du moteur
-    Frames.jsx, frames.css    les cadres TV et Computer
-    Corner.jsx                le voyant MIDI et le bouton du menu
-    background/
-      Background.jsx          le fond : couleur, vidéo, photo, ombrage
-      photoDb.js              garde ta photo dans le navigateur (IndexedDB)
-    menu/
-      Menu.jsx, menu.css      le panneau des réglages
-      controls.jsx            les briques : Section, Seg, Switch, Range (curseurs fins)…
-      VisualizerSection.jsx   Chord / Bliss, When released
-      BlissSection.jsx        ajout de clips, webcam, ordre, contraste
-      ClipList.jsx            la liste clips + motifs
-      LookSection.jsx         vues, cadre, pixels, bruit
-      BackgroundSection.jsx   le fond
-      CctvSection.jsx         les curseurs de l'effet CCTV
-      KeyboardSection.jsx     clavier d'ordinateur : on/off, QWERTY/AZERTY, octave, vélocité
-      MidiSection.jsx         entrée MIDI et journal
-      MenuFooter.jsx          Demo, Fullscreen, raccourcis
+  components/                 the React interface
+    ErrorBoundary.jsx         a crash shows a message in place, not a blank page
+    Screen.jsx                the canvas, starts the engine
+    Frames.jsx, frames.css    the TV and Computer frames
+    Corner.jsx                the MIDI light and the menu button
+    background/               the background (colour, video, photo) and its storage (IndexedDB)
+    menu/                     the settings panel, one file per section, plus shared controls
 
-  hooks/
-    useShortcuts.js           raccourcis clavier (Entrée, Espace, Tab, Échap), touches → piano, glisser-déposer
-  styles/
-    fonts.css                 les polices Geist, servies avec la page (pas de Google Fonts)
-    base.css                  couleurs, polices, boîte de l'écran, fond, coin
+  hooks/useShortcuts.js       keyboard shortcuts, keys → piano, drag and drop
+  styles/                     fonts (Geist, self-hosted) and base styles
 ```
 
-## Exemples pour commencer à modifier
+## Creating a motif
 
-- **Changer un texte du menu** : `src/components/menu/…Section.jsx`
-- **Changer une couleur de vue** : `src/engine/screen/theme.js`
-- **Changer les réglages CCTV par défaut** : `CCTV_DEFAULT` dans `src/store/cctv.js`
-- **Ajouter un motif** : copier un fichier de `src/engine/motifs/`, le renommer, puis l'ajouter dans
-  `src/engine/motifs/index.js` (import + une ligne dans `GEN`). Il apparaît tout seul dans le menu.
+A motif is one function in its own file in `src/engine/motifs/`. Adding one takes two steps, and the menu lists it
+by itself.
+
+### 1. Write the file
+
+`src/engine/motifs/bars.js`, a complete example: one bar per note held, its height following how hard the note was
+played; each new chord changes the colour and flashes the screen.
+
+```js
+import { S } from '../state.js';
+import { M, DT, ink, newChord, lastKick } from './helpers.js';
+
+const COLOURS = [
+  [255, 90, 140],
+  [90, 200, 255],
+  [255, 210, 80],
+];
+
+// Bars: one bar per note held, as tall as the note is loud. Each chord changes the colour and flashes.
+// (v: the notes held, D: the colour picture to fill, e: how hard you play 0–1, k: 1 at each chord, then fading)
+export default function bars(v, D, e, k) {
+  const { GW, GH, srcX: c } = S; // what this motif uses from the shared state (engine/state.js)
+  const s = M.bars || (M.bars = { lastK: lastKick(), colour: 0, phase: 0 });
+  if (newChord(s)) s.colour = (s.colour + 1) % COLOURS.length;
+  s.phase += DT * (1 + 3 * e); // moves faster when you play harder
+
+  c.fillStyle = ink([0, 0, 0], 0);
+  c.fillRect(0, 0, GW, GH);
+
+  const notes = [...v].sort((a, b) => a.note - b.note);
+  const w = GW / Math.max(1, notes.length);
+  notes.forEach((p, i) => {
+    const h = GH * (0.2 + 0.7 * p.vel) * (0.9 + 0.1 * Math.sin(s.phase * 3 + i));
+    c.fillStyle = ink(COLOURS[s.colour], 0.4 + 0.6 * p.vel);
+    c.fillRect(i * w + w * 0.15, GH - h, w * 0.7, h);
+  });
+
+  if (k > 0.01) {
+    c.fillStyle = ink([255, 255, 255], 1, k * 0.5);
+    c.fillRect(0, 0, GW, GH);
+  }
+  return false; // drawn on the canvas: the engine reads its brightness
+}
+```
+
+### 2. Register it
+
+In `src/engine/motifs/index.js`, import it and add it to `GEN`. The key is the name shown in the menu, and the
+order of `GEN` is the order of the menu and of the rotation:
+
+```js
+import bars from './bars.js';
+
+export const GEN = {
+  Blobs: blobs,
+  // …
+  Orchid: orchid,
+  Bars: bars,
+};
+```
+
+Save: with `npm run dev` running, switch to Bliss and **Bars** is in the list.
+
+### What a motif receives
+
+`motif(v, D, e, k)` is called once per frame while it is on screen:
+
+| Argument | What it is                                                                                                                                                              |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v`      | the notes held: an array of `{ ch, note, vel }` (`note` = MIDI number, `vel` = 0–1, `ch` = channel). After release, the last notes stay (Keep / Hold). It can be empty. |
+| `D`      | a colour picture (`GW × GH`, 4 bytes per pixel) to fill if you draw pixel by pixel                                                                                      |
+| `e`      | how much is being played, 0–1 (sum of velocities)                                                                                                                       |
+| `k`      | 1 at each new chord, fading to 0 within about half a second                                                                                                             |
+
+From the shared state `S` (`src/engine/state.js`): `GW`, `GH` (the source picture size, which changes with the
+Pixels setting), `t` (time in seconds), `srcX` (the canvas 2D context to draw on), `lum` (brightness per pixel),
+`kicks` (the times of the last chords).
+
+### Two ways to draw
+
+- **On the canvas** (`S.srcX`, as above): use the usual canvas tools, then `return false`. The engine reads the
+  brightness of the canvas. Good for shapes, lines, text. Examples: Radar, Hypercube, Orchid.
+- **Pixel by pixel**: fill `S.lum` (brightness 0–1 per pixel) and, in the Original look, the colours in `D`, then
+  `return true`. The easy way is `field(D, f, col)` from `helpers.js`: `f(x, y)` returns the brightness at each
+  point (x, y from 0 to 1) and `col(b)` its colour. Example, a whole motif in a few lines:
+
+  ```js
+  import { S } from '../state.js';
+  import { field } from './helpers.js';
+
+  // Waves: horizontal waves, one per note held.
+  export default function waves(v, D, e, k) {
+    const { t } = S;
+    return field(
+      D,
+      (x, y) => {
+        let b = 0;
+        for (const p of v) b += p.vel * Math.sin(y * (6 + (p.note % 12)) + x * 3 + t * 2);
+        return 0.5 + 0.5 * Math.tanh(b) * (0.6 + 0.4 * k);
+      },
+      b => [40 + 200 * b, 80 + 120 * b, 255 * b],
+    );
+  }
+  ```
+
+  For full control, write each pixel with `put(D, i, r, g, b)` and `S.lum[i]` yourself (Earth, Moon, Life).
+
+### Rules to follow
+
+- **Colours through `ink(rgb, l, a)`**. In the Original look it gives the colour `rgb`; in the other looks a grey of
+  brightness `l` (0 black … 1 white), which becomes on / off pixels. Always choose `l` with care: it is what most
+  looks show.
+- **Movement times `DT`** (seconds since the last frame), never a fixed step per frame. Otherwise the motif runs
+  twice as fast on a 120 Hz screen. For a damping like `x *= 0.95` per frame, write
+  `x *= Math.pow(0.95, DT * 60)`.
+- **State in `M.yourMotif`**, created on first use: `M.bars || (M.bars = { … })`. `M` is emptied when the Pixels
+  size changes, so the motif starts again at the new size.
+- **Sizes relative to the screen**: use `GW`, `GH`, or a unit like `u = GH / 192`, never fixed pixel values.
+- **React to chords** with `k` (a fading pulse), or with `newChord(s)` (true once per chord; start the state with
+  `lastK: lastKick()`).
+- **Handle `v` being empty** (no note yet): the motif must still draw something.
+- **Stay fast**: the motif runs 60 times a second. Do not create arrays or objects inside per-pixel loops; prepare
+  heavy things once and keep them in `M`.
+- **Do not rename a motif lightly**: settings remember unticked motifs by name.
+
+## Other changes
+
+- **A menu text**: `src/components/menu/…Section.jsx`
+- **A look's colours**: `src/engine/screen/theme.js`
+- **The CCTV defaults**: `CCTV_DEFAULT` in `src/store/cctv.js`
+- **Chord naming**: `src/engine/chords.js`, with its tests in `chords.test.js`
