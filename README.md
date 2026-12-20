@@ -80,7 +80,8 @@ Orchid sends chord notes on MIDI channel 3, the bass on channel 2 and performed 
 The texts' tempo comes from MIDI clock (24 ticks per beat), which Orchid sends while it plays. If no tick arrived in
 the last half second, it goes on at the Orchid's last known BPM: the one its tempo knob sends (CC112 on channel 1, the
 value being the BPM), or else the last one measured from the clock. Before Orchid has sent either, the menu's BPM is
-used. The MIDI log says once when a clock starts arriving; the ticks themselves are never logged.
+used. A CC stops at 127 while Orchid's tempo goes to 200, so above 127 the knob only says "127 or more": a BPM above it
+measured from the clock is kept, otherwise 127 is used. Pressing play gives the exact tempo again. The MIDI log says once when a clock starts arriving; the ticks themselves are never logged.
 
 Each frame is made in three steps (`src/engine/screen/render.js`):
 

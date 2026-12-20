@@ -150,6 +150,39 @@ describe('tempo, the bpm the Orchid sends (CC112)', () => {
     expect(tempo.from).toBe('manual');
   });
 
+  // CC values stop at 127, the Orchid goes to 200: it sends 127 for anything from 127 up
+  it('takes 127 when nothing better is known', () => {
+    const tempo = createTempo();
+    tempo.setOrchidBpm(127);
+    tempo.advance(1 / 60, 5000, { source: 'orchid', manualBpm: 60 });
+    expect(tempo.bpm).toBe(127);
+  });
+
+  it('keeps a known bpm above 127 when the knob sends 127', () => {
+    const tempo = createTempo();
+    run(tempo, { ms: 1000 }); // a 120 BPM clock…
+    tempo.setOrchidBpm(180); // …stands in for a measure above 127
+    tempo.setOrchidBpm(127);
+    tempo.advance(1 / 60, 1600, { source: 'orchid', manualBpm: 60 });
+    expect(tempo.bpm).toBe(180);
+  });
+
+  it('takes 127 when the known bpm was below it', () => {
+    const tempo = createTempo();
+    tempo.setOrchidBpm(110);
+    tempo.setOrchidBpm(127);
+    tempo.advance(1 / 60, 5000, { source: 'orchid', manualBpm: 60 });
+    expect(tempo.bpm).toBe(127);
+  });
+
+  it('goes back to exact values below 127', () => {
+    const tempo = createTempo();
+    tempo.setOrchidBpm(180);
+    tempo.setOrchidBpm(126);
+    tempo.advance(1 / 60, 5000, { source: 'orchid', manualBpm: 60 });
+    expect(tempo.bpm).toBe(126);
+  });
+
   it('ignores 0, which would stop the texts', () => {
     const tempo = createTempo();
     tempo.setOrchidBpm(0);

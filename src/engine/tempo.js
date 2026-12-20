@@ -12,6 +12,7 @@
 
 const TICKS_PER_BEAT = 24;
 const ALIVE_MS = 500;
+const CC_MAX = 127; // the largest value a MIDI CC can carry
 
 export function createTempo() {
   let beats = 0, // the smooth count the texts follow
@@ -39,8 +40,11 @@ export function createTempo() {
     },
 
     // CC112 on channel 1: the Orchid's tempo knob, the value is the BPM. 0 is ignored (it would stop the texts).
+    // A CC stops at 127 while the Orchid goes to 200, so 127 means "127 or more": a bpm already known to be above it
+    // (measured from the clock) is kept, as the best guess.
     setOrchidBpm(value) {
-      if (value > 0) orchidBpm = value;
+      if (value <= 0 || (value >= CC_MAX && orchidBpm > CC_MAX)) return;
+      orchidBpm = value;
     },
 
     // 0xF8: one clock tick
