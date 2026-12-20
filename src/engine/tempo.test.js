@@ -29,22 +29,55 @@ describe('tempo, manual', () => {
   });
 });
 
+// Play `ms` of a 120 BPM clock (or none) with frames at `fps`, in time order, as the browser would.
+// Returns the beat count after each frame.
+function run(tempo, { ms, fps = 60, from = 0, clock = true, manualBpm = 60 }) {
+  const frame = 1000 / fps,
+    out = [];
+  let nextTick = from;
+  for (let t = from + frame; t <= from + ms + 1e-9; t += frame) {
+    while (clock && nextTick <= t) {
+      tempo.tick(nextTick);
+      nextTick += TICK_120;
+    }
+    tempo.advance(frame / 1000, t, { source: 'orchid', manualBpm });
+    out.push(tempo.beats);
+  }
+  return out;
+}
+
 describe('tempo, Orchid clock', () => {
-  it('counts 24 ticks as one beat and measures the bpm', () => {
+  it('measures the bpm from the ticks', () => {
     const tempo = createTempo();
-    const t = sendTicks(tempo, 48);
-    tempo.advance(1 / 60, t, { source: 'orchid', manualBpm: 60 });
-    expect(tempo.beats).toBeCloseTo(2);
+    run(tempo, { ms: 1000 });
     expect(tempo.bpm).toBeCloseTo(120, 0);
     expect(tempo.fromClock).toBe(true);
   });
 
+  it('keeps in time with the ticks: 24 ticks = one beat', () => {
+    const tempo = createTempo();
+    run(tempo, { ms: 4000 });
+    expect(tempo.beats).toBeCloseTo(8, 0); // 4 s at 120 BPM
+    expect(Math.abs(tempo.beats - 8)).toBeLessThan(1 / 12);
+  });
+
+  it('moves smoothly at every frame, never in tick-sized jumps or backwards', () => {
+    const tempo = createTempo();
+    const beats = run(tempo, { ms: 3000 });
+    const steps = beats.slice(31).map((b, i) => b - beats[30 + i]); // after the first half second
+    const perFrame = 2 / 60; // 120 BPM at 60 fps
+    for (const d of steps) {
+      expect(d).toBeGreaterThan(perFrame * 0.5);
+      expect(d).toBeLessThan(perFrame * 1.5);
+    }
+  });
+
   it('continues at manual bpm when ticks stop', () => {
     const tempo = createTempo();
-    const t = sendTicks(tempo, 48);
-    tempo.advance(1 / 60, t, { source: 'orchid', manualBpm: 60 });
-    tempo.advance(0.5, t + 600, { source: 'orchid', manualBpm: 60 });
-    expect(tempo.beats).toBeCloseTo(2.5);
+    const beats = run(tempo, { ms: 1000 });
+    const b = beats.at(-1);
+    tempo.advance(0.5, 1600, { source: 'orchid', manualBpm: 60 });
+    expect(tempo.beats).toBeCloseTo(b + 0.5);
     expect(tempo.fromClock).toBe(false);
     expect(tempo.bpm).toBe(60);
   });
@@ -54,6 +87,14 @@ describe('tempo, Orchid clock', () => {
     tempo.advance(1, 5000, { source: 'orchid', manualBpm: 90 });
     expect(tempo.beats).toBeCloseTo(1.5);
     expect(tempo.fromClock).toBe(false);
+  });
+
+  it('picks up the clock from where the manual count was, without jumping', () => {
+    const tempo = createTempo();
+    tempo.advance(5, 100, { source: 'orchid', manualBpm: 120 }); // 10 beats with no clock
+    const beats = run(tempo, { ms: 500, from: 200 });
+    expect(beats[0]).toBeGreaterThanOrEqual(10);
+    expect(beats.at(-1)).toBeLessThan(11.2);
   });
 
   it('does not count a pause in the clock in the bpm', () => {
@@ -66,9 +107,10 @@ describe('tempo, Orchid clock', () => {
 
   it('goes back to beat 0 on start', () => {
     const tempo = createTempo();
-    const t = sendTicks(tempo, 48);
-    tempo.advance(1 / 60, t, { source: 'orchid', manualBpm: 60 });
+    run(tempo, { ms: 1000 });
     tempo.start();
     expect(tempo.beats).toBe(0);
+    const beats = run(tempo, { ms: 1000, from: 1000 });
+    expect(beats.at(-1)).toBeCloseTo(2, 0);
   });
 });

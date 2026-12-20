@@ -4,13 +4,16 @@
 // so words change in time with the Orchid. If no tick came in the last 0.5 s (no clock, or it stopped),
 // the count goes on at the manual BPM: a text never freezes. Source 'manual': always the manual BPM.
 // Start (0xFA) puts the count back to 0, so the beat grid lines up with the Orchid's start.
+// Ticks come in whole 24ths of a beat, unevenly between frames: the count runs smoothly at the clock's BPM and is
+// gently pulled toward the ticks, so a scrolling text glides instead of jumping a tick at a time.
 // No screen and no DOM here: times are given by the caller (performance.now()), so it can be tested.
 
 const TICKS_PER_BEAT = 24;
 const ALIVE_MS = 500;
 
 export function createTempo() {
-  let beats = 0,
+  let beats = 0, // the smooth count the texts follow
+    tickBeats = 0, // the exact count from the ticks
     bpm = 120,
     fromClock = false;
   let pending = 0, // ticks received since the last frame
@@ -42,6 +45,7 @@ export function createTempo() {
     // 0xFA: start, back to beat 0
     start() {
       beats = 0;
+      tickBeats = 0;
       pending = 0;
     },
     // 0xFC: stop. The ticks stop too, so the count goes on at the manual BPM after 0.5 s.
@@ -53,9 +57,13 @@ export function createTempo() {
     advance(dtSec, nowMs, { source, manualBpm }) {
       const clock = source === 'orchid' && nowMs - lastTick <= ALIVE_MS && gaps.length > 0;
       if (clock) {
-        beats += pending / TICKS_PER_BEAT;
+        if (!fromClock) tickBeats = beats; // the clock (re)starts: it counts on from here, no jump
+        tickBeats += pending / TICKS_PER_BEAT;
         const avg = gaps.reduce((a, g) => a + g, 0) / gaps.length;
-        bpm = Math.round(60000 / (avg * TICKS_PER_BEAT) / 0.1) * 0.1;
+        bpm = Math.round(600000 / (avg * TICKS_PER_BEAT)) / 10;
+        const ahead = beats + (dtSec * bpm) / 60;
+        // pulled a tenth of the way to the ticks each 60 Hz frame; never backwards
+        beats = Math.max(beats, ahead + (tickBeats - ahead) * (1 - Math.pow(0.9, dtSec * 60)));
       } else {
         beats += (dtSec * manualBpm) / 60;
         bpm = manualBpm;
