@@ -1,0 +1,66 @@
+// Bliss texts as saved in the settings (settings.texts). Plain data, no screen: every function returns a new
+// array, so the settings are never changed in place (set('texts', …) then saves and redraws the menu).
+//
+//   { id, text, on, display, speed, font, timing }
+//   display: 'auto' | 'fixed' | 'scroll' | 'words'   speed: beats per step (0.5 | 1 | 2 | 4)
+//   font: 'stretched' | 'pixel'                      timing: 'beat' (on the beat) | 'chord' (from the chord)
+
+export const MAX_TEXT = 200;
+export const TEXT_DEFAULTS = { on: true, display: 'auto', speed: 1, font: 'stretched', timing: 'beat' };
+
+// The allowed values of each setting (the first one is the default)
+const CHOICES = {
+  display: ['auto', 'fixed', 'scroll', 'words'],
+  speed: [1, 0.5, 2, 4],
+  font: ['stretched', 'pixel'],
+  timing: ['beat', 'chord'],
+};
+
+// One line, single spaces, at most 200 characters
+export const cleanText = s =>
+  String(s ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_TEXT);
+
+const nextId = texts => texts.reduce((m, t) => Math.max(m, t.id), 0) + 1;
+
+// Only the known settings, with valid values
+function validOptions(opts) {
+  const out = {};
+  for (const [k, allowed] of Object.entries(CHOICES)) if (allowed.includes(opts[k])) out[k] = opts[k];
+  if (typeof opts.on === 'boolean') out.on = opts.on;
+  return out;
+}
+
+export function addText(texts, s, opts = {}) {
+  const text = cleanText(s);
+  if (!text) return texts;
+  return [...texts, { id: nextId(texts), text, ...TEXT_DEFAULTS, ...validOptions(opts) }];
+}
+
+export function updateText(texts, id, patch) {
+  const changes = validOptions(patch);
+  if ('text' in patch) {
+    const text = cleanText(patch.text);
+    if (!text) return texts;
+    changes.text = text;
+  }
+  return texts.map(t => (t.id === id ? { ...t, ...changes } : t));
+}
+
+export const removeText = (texts, id) => texts.filter(t => t.id !== id);
+
+// What was saved → a clean list: broken entries dropped, missing or invalid settings set to their defaults,
+// missing or repeated ids replaced
+export function loadTexts(saved) {
+  if (!Array.isArray(saved)) return [];
+  const out = [];
+  for (const t of saved) {
+    const text = cleanText(t && typeof t.text === 'string' ? t.text : '');
+    if (!text) continue;
+    const id = Number.isInteger(t.id) && t.id > 0 && !out.some(o => o.id === t.id) ? t.id : nextId(out);
+    out.push({ id, text, ...TEXT_DEFAULTS, ...validOptions(t) });
+  }
+  return out;
+}
