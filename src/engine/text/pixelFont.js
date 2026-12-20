@@ -100,12 +100,22 @@ export function glyphOf(ch) {
   return GLYPHS[base] || null;
 }
 
-// The characters the font draws (by code point, so an emoji counts as one character, and is skipped)
-const drawable = text => [...text].filter(glyphOf);
+// The glyphs of a string, skipping what the font can't draw (by code point, so an emoji counts as one character).
+// Worked out once per string: the screen draws the same text 60 times a second.
+const glyphCache = new Map();
+export function glyphsOf(text) {
+  let gs = glyphCache.get(text);
+  if (!gs) {
+    if (glyphCache.size > 300) glyphCache.clear();
+    gs = [...text].map(glyphOf).filter(Boolean);
+    glyphCache.set(text, gs);
+  }
+  return gs;
+}
 
 // Width in font pixels: 6 per character, without the blank column after the last one
 export function pixelWidth(text) {
-  const n = drawable(text).length;
+  const n = glyphsOf(text).length;
   return n ? n * ADVANCE - 1 : 0;
 }
 
@@ -117,14 +127,18 @@ export function pixelScale(text, GW, GH) {
   return s >= 1 ? s : 0;
 }
 
-// Draw in white on a canvas, top-left corner at (x, y), each font pixel a square of `scale` screen pixels
+// Draw in white on a canvas, top-left corner at (x, y), each font pixel a square of `scale` screen pixels.
+// Glyphs outside the canvas are skipped (a long scrolling text is mostly off screen).
 export function drawPixelText(ctx, text, x, y, scale) {
   ctx.fillStyle = '#fff';
-  for (const ch of drawable(text)) {
-    const g = glyphOf(ch);
-    for (let r = 0; r < GLYPH_H; r++)
-      for (let c = 0; c < GLYPH_W; c++)
-        if (g[r] & (1 << (GLYPH_W - 1 - c))) ctx.fillRect(x + c * scale, y + r * scale, scale, scale);
-    x += ADVANCE * scale;
+  const right = ctx.canvas.width,
+    step = ADVANCE * scale;
+  for (const g of glyphsOf(text)) {
+    if (x >= right) break;
+    if (x + step > 0)
+      for (let r = 0; r < GLYPH_H; r++)
+        for (let c = 0; c < GLYPH_W; c++)
+          if (g[r] & (1 << (GLYPH_W - 1 - c))) ctx.fillRect(x + c * scale, y + r * scale, scale, scale);
+    x += step;
   }
 }

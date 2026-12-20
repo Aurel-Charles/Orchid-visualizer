@@ -1,7 +1,17 @@
 // The 5×7 pixel font of the Bliss texts.
 // Run: npm test
 import { describe, it, expect } from 'vitest';
-import { GLYPH_W, GLYPH_H, ADVANCE, SUPPORTED, glyphOf, pixelWidth, pixelScale } from './pixelFont.js';
+import {
+  GLYPH_W,
+  GLYPH_H,
+  ADVANCE,
+  SUPPORTED,
+  glyphOf,
+  glyphsOf,
+  pixelWidth,
+  pixelScale,
+  drawPixelText,
+} from './pixelFont.js';
 
 describe('glyphs', () => {
   it('has 7 rows of 5 pixels for every supported character', () => {
@@ -60,5 +70,30 @@ describe('sizes', () => {
 
   it('gives 0 when the text does not fit at scale 1', () => {
     expect(pixelScale('x'.repeat(40), 224, 192)).toBe(0);
+  });
+});
+
+describe('drawing cost', () => {
+  // a canvas stand-in that only counts the squares drawn and where
+  const fakeCtx = width => {
+    const rects = [];
+    return { canvas: { width }, rects, fillRect: (x, y, w, h) => rects.push([x, y, w, h]), fillStyle: '' };
+  };
+
+  it('skips glyphs entirely off the screen', () => {
+    const ctx = fakeCtx(60);
+    drawPixelText(ctx, 'H'.repeat(100), -300, 0, 2); // 1200 px of text, screen 60 px wide
+    expect(ctx.rects.length).toBeGreaterThan(0);
+    for (const [x, , w] of ctx.rects) expect(x + w > 0 && x < 60).toBe(true);
+  });
+
+  it('draws the same squares as before for a text fully on screen', () => {
+    const ctx = fakeCtx(200);
+    drawPixelText(ctx, 'HI', 0, 0, 1);
+    expect(ctx.rects).toHaveLength(17 + 11); // lit pixels of H (17) and I (11)
+  });
+
+  it('works out the glyphs of a string once', () => {
+    expect(glyphsOf('Bonsoir')).toBe(glyphsOf('Bonsoir'));
   });
 });
