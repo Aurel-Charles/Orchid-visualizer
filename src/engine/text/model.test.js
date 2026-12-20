@@ -1,16 +1,7 @@
 // Bliss texts as saved in the settings: cleaning, adding, editing, removing, loading.
 // Run: npm test
 import { describe, it, expect } from 'vitest';
-import {
-  MAX_TEXT,
-  TEXT_DEFAULTS,
-  cleanText,
-  addText,
-  updateText,
-  removeText,
-  loadTexts,
-  editPatch,
-} from './model.js';
+import { MAX_TEXT, TEXT_DEFAULTS, cleanText, addText, updateText, removeText, loadTexts, editPatch } from './model.js';
 
 describe('cleanText', () => {
   it('trims and collapses spaces', () => {
