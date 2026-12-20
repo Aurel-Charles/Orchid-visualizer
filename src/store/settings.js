@@ -19,6 +19,9 @@ export const settings = {
   thr: 0, // Contrast of the clips (−30…30)
   mirror: true, // webcam seen like a mirror
   motifOff: [], // motifs you unticked
+  texts: [], // your Bliss texts: { id, text, on, display, speed, font, timing } (see engine/text/model.js)
+  textTempo: 'orchid', // texts follow 'orchid' (its MIDI clock, else textBpm) or 'manual' (textBpm)
+  textBpm: 120,
   defaultOff: [],
   defaultRemoved: [], // default clips you unticked / removed
   theme: 'Mono', // look: 'Mono' (shown as ORC-1), 'N20', 'Custom' (COLOR), 'Original'

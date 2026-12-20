@@ -41,9 +41,12 @@ export const S = {
   holdTimer: null,
   lastTrigger: 0,
 
-  // Bliss: your clips, which one is playing (-1: none), which motif is playing (-1: none)
+  // Bliss: your clips, which one is playing (-1: none), which text (settings.texts) is playing (-1: none)
+  // and since which beat (see tempo.js), which motif is playing (-1: none). At most one of the three is >= 0.
   clips: [],
   clipIndex: -1,
+  textIndex: -1,
+  textStart: 0,
   genMode: -1,
   lastVoices: [], // the last notes played (motifs keep using them after release)
   lastSampled: null, // the last clip drawn (to avoid a black flash when a video loops)

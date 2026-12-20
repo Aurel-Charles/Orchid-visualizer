@@ -5,6 +5,7 @@ import { clipStore } from '../store/live.js';
 import { log } from './log.js';
 import { readLum } from './screen/picture.js';
 import { MOTIFS, motifOn } from './motifs/index.js';
+import { onPositions, nextPos, posToItem, itemToPos } from './rotation.js';
 
 // Videos live in the page (tiny, nearly invisible) so Chrome keeps decoding their frames
 const bin = document.createElement('div');
@@ -131,25 +132,41 @@ export function stopClip() {
   if (c && c.kind === 'video') c.el.pause();
 } // the webcam keeps running
 
-// One rotation: your ticked clips, then the ticked motifs. Position n: a clip (n < clips.length) or a motif.
-export const playPos = () => (S.clipIndex >= 0 ? S.clipIndex : S.genMode >= 0 ? S.clips.length + S.genMode : -1);
+export const textOn = t => t.on;
+
+// What plays now in Bliss: { kind: 'clip' | 'text' | 'motif', index } or null
+export function playing() {
+  if (S.clipIndex >= 0) return { kind: 'clip', index: S.clipIndex };
+  if (S.textIndex >= 0) return { kind: 'text', index: S.textIndex };
+  if (S.genMode >= 0) return { kind: 'motif', index: S.genMode };
+  return null;
+}
+
+// Is what plays still ticked? (unticked while on screen, it goes at the next chord)
+export function playingOn() {
+  const p = playing();
+  if (!p) return false;
+  if (p.kind === 'clip') return !!S.clips[p.index]?.on;
+  if (p.kind === 'text') return !!settings.texts[p.index]?.on;
+  return motifOn(MOTIFS[p.index]);
+}
+
+// One rotation: your ticked clips, then your ticked texts, then the ticked motifs (see rotation.js)
+export const playPos = () => itemToPos(playing(), S.clips.length, settings.texts.length);
 
 export function nextClip() {
   stopClip();
-  const n = S.clips.length;
-  const on = [...S.clips.map((c, i) => (c.on ? i : -1)), ...MOTIFS.map((m, i) => (motifOn(m) ? n + i : -1))].filter(
-    i => i >= 0,
+  const texts = settings.texts;
+  const on = onPositions(
+    S.clips.map(c => c.on),
+    texts.map(textOn),
+    MOTIFS.map(motifOn),
   );
-  const cur = playPos();
-  let next = -1;
-  if (on.length) {
-    if (settings.order === 'shuffle' && on.length > 1) {
-      do next = on[Math.floor(Math.random() * on.length)];
-      while (next === cur);
-    } else next = on.find(i => i > cur) ?? on[0];
-  }
-  S.clipIndex = next >= 0 && next < n ? next : -1;
-  S.genMode = next >= n ? next - n : -1;
+  const item = posToItem(nextPos(on, playPos(), settings.order === 'shuffle'), S.clips.length, texts.length);
+  S.clipIndex = item?.kind === 'clip' ? item.index : -1;
+  S.textIndex = item?.kind === 'text' ? item.index : -1;
+  S.genMode = item?.kind === 'motif' ? item.index : -1;
+  if (item?.kind === 'text') S.textStart = 0; // set to the tempo's beat count in Task 3
   clipStore.bump();
   const c = current();
   if (c && c.kind === 'video') {

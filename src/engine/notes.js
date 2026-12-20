@@ -3,8 +3,8 @@ import { S } from './state.js';
 import { settings } from '../store/settings.js';
 import { nameOrchid } from './chords.js';
 import { log } from './log.js';
-import { current, nextClip, stopClip } from './clips.js';
-import { MOTIFS, motifOn, kickNow } from './motifs/index.js';
+import { nextClip, stopClip, playing, playingOn } from './clips.js';
+import { MOTIFS, kickNow } from './motifs/index.js';
 
 // A "new chord" = the first chord note after a short gap. Every note of one chord arrives
 // within a few ms, so they count once. Chord notes come on channel 3; perform notes
@@ -18,29 +18,23 @@ export function noteOn(ch, note, vel) {
     S.lastTrigger = now;
     // Hold: while a clip is still on screen, playing again keeps it looping (the hold timer
     // restarts at the next release). A new clip only starts once the screen has gone dark.
-    const keepCurrent =
-      releaseMode() === 'hold' &&
-      S.clipShown &&
-      (current() ? current().on : S.genMode >= 0 && motifOn(MOTIFS[S.genMode]));
+    const keepCurrent = releaseMode() === 'hold' && S.clipShown && playingOn();
     if (settings.mode === 'bliss' && !keepCurrent) nextClip();
     kickNow();
-    log(
-      '→ NEW CHORD' +
-        (settings.mode !== 'bliss'
-          ? ''
-          : current()
-            ? keepCurrent
-              ? ' → same clip continues'
-              : ` → clip ${S.clipIndex + 1}/${S.clips.length}: ${S.clips[S.clipIndex].name}`
-            : S.genMode >= 0
-              ? keepCurrent
-                ? ' → same motif continues'
-                : ` → motif ${MOTIFS[S.genMode]}`
-              : ' → nothing ticked'),
-    );
+    log('→ NEW CHORD' + (settings.mode === 'bliss' ? ' → ' + describePlaying(keepCurrent) : ''));
     S.clipShown = true;
   }
   updateChord(true);
+}
+
+// For the log: what Bliss shows after a new chord
+function describePlaying(same) {
+  const p = playing();
+  if (!p) return 'nothing ticked';
+  if (same) return `same ${p.kind} continues`;
+  if (p.kind === 'clip') return `clip ${p.index + 1}/${S.clips.length}: ${S.clips[p.index].name}`;
+  if (p.kind === 'text') return `text ${p.index + 1}/${settings.texts.length}: "${settings.texts[p.index].text}"`;
+  return `motif ${MOTIFS[p.index]}`;
 }
 
 export function noteOff(ch, note) {
