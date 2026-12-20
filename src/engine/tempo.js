@@ -1,8 +1,10 @@
 // The tempo the Bliss texts follow, as a running count of beats.
 //
 // Source 'orchid': the MIDI clock the Orchid sends (24 ticks per beat). While ticks arrive, beats come from them,
-// so words change in time with the Orchid. If no tick came in the last 0.5 s (no clock, or it stopped),
-// the count goes on at the manual BPM: a text never freezes. Source 'manual': always the manual BPM.
+// so words change in time with the Orchid. If no tick came in the last 0.5 s (the Orchid is stopped), the count goes
+// on at the Orchid's last known BPM: the one its tempo knob sends (CC112 on channel 1, sent when it turns), or else
+// the last one measured from the clock. With neither, the manual BPM. A text never freezes.
+// Source 'manual': always the manual BPM.
 // Start (0xFA) puts the count back to 0, so the beat grid lines up with the Orchid's start.
 // Ticks come in whole 24ths of a beat, unevenly between frames: the count runs smoothly at the clock's BPM and is
 // gently pulled toward the ticks, so a scrolling text glides instead of jumping a tick at a time.
@@ -15,7 +17,8 @@ export function createTempo() {
   let beats = 0, // the smooth count the texts follow
     tickBeats = 0, // the exact count from the ticks
     bpm = 120,
-    fromClock = false;
+    from = 'manual', // where the bpm comes from: 'clock', 'orchid' (last known Orchid bpm) or 'manual'
+    orchidBpm = null; // the Orchid's last known bpm
   let pending = 0, // ticks received since the last frame
     lastTick = -Infinity,
     prevTick = null;
@@ -29,7 +32,15 @@ export function createTempo() {
       return bpm;
     },
     get fromClock() {
-      return fromClock;
+      return from === 'clock';
+    },
+    get from() {
+      return from;
+    },
+
+    // CC112 on channel 1: the Orchid's tempo knob, the value is the BPM. 0 is ignored (it would stop the texts).
+    setOrchidBpm(value) {
+      if (value > 0) orchidBpm = value;
     },
 
     // 0xF8: one clock tick
@@ -48,7 +59,7 @@ export function createTempo() {
       tickBeats = 0;
       pending = 0;
     },
-    // 0xFC: stop. The ticks stop too, so the count goes on at the manual BPM after 0.5 s.
+    // 0xFC: stop. The ticks stop too, so after 0.5 s the count goes on at the Orchid's last known BPM.
     stop() {
       prevTick = null;
     },
@@ -57,18 +68,19 @@ export function createTempo() {
     advance(dtSec, nowMs, { source, manualBpm }) {
       const clock = source === 'orchid' && nowMs - lastTick <= ALIVE_MS && gaps.length > 0;
       if (clock) {
-        if (!fromClock) tickBeats = beats; // the clock (re)starts: it counts on from here, no jump
+        if (from !== 'clock') tickBeats = beats; // the clock (re)starts: it counts on from here, no jump
         tickBeats += pending / TICKS_PER_BEAT;
         const avg = gaps.reduce((a, g) => a + g, 0) / gaps.length;
-        bpm = Math.round(600000 / (avg * TICKS_PER_BEAT)) / 10;
+        bpm = orchidBpm = Math.round(600000 / (avg * TICKS_PER_BEAT)) / 10;
         const ahead = beats + (dtSec * bpm) / 60;
         // pulled a tenth of the way to the ticks each 60 Hz frame; never backwards
         beats = Math.max(beats, ahead + (tickBeats - ahead) * (1 - Math.pow(0.9, dtSec * 60)));
       } else {
-        beats += (dtSec * manualBpm) / 60;
-        bpm = manualBpm;
+        const orchid = source === 'orchid' && orchidBpm !== null;
+        bpm = orchid ? orchidBpm : manualBpm;
+        beats += (dtSec * bpm) / 60;
       }
-      fromClock = clock;
+      from = clock ? 'clock' : source === 'orchid' && orchidBpm !== null ? 'orchid' : 'manual';
       pending = 0;
     },
   };

@@ -72,14 +72,15 @@ describe('tempo, Orchid clock', () => {
     }
   });
 
-  it('continues at manual bpm when ticks stop', () => {
+  it('keeps the Orchid clock bpm when ticks stop', () => {
     const tempo = createTempo();
     const beats = run(tempo, { ms: 1000 });
     const b = beats.at(-1);
     tempo.advance(0.5, 1600, { source: 'orchid', manualBpm: 60 });
-    expect(tempo.beats).toBeCloseTo(b + 0.5);
+    expect(tempo.beats).toBeCloseTo(b + 1); // half a second at 120
     expect(tempo.fromClock).toBe(false);
-    expect(tempo.bpm).toBe(60);
+    expect(tempo.from).toBe('orchid');
+    expect(tempo.bpm).toBeCloseTo(120, 0);
   });
 
   it('falls back to manual bpm when no clock ever came', () => {
@@ -112,5 +113,48 @@ describe('tempo, Orchid clock', () => {
     expect(tempo.beats).toBe(0);
     const beats = run(tempo, { ms: 1000, from: 1000 });
     expect(beats.at(-1)).toBeCloseTo(2, 0);
+  });
+});
+
+describe('tempo, the bpm the Orchid sends (CC112)', () => {
+  it('follows it when there is no clock', () => {
+    const tempo = createTempo();
+    tempo.setOrchidBpm(95);
+    tempo.advance(1, 5000, { source: 'orchid', manualBpm: 60 });
+    expect(tempo.beats).toBeCloseTo(95 / 60);
+    expect(tempo.bpm).toBe(95);
+    expect(tempo.from).toBe('orchid');
+  });
+
+  it('a new value replaces the bpm remembered from the clock', () => {
+    const tempo = createTempo();
+    run(tempo, { ms: 1000 });
+    tempo.setOrchidBpm(90);
+    tempo.advance(1 / 60, 1600, { source: 'orchid', manualBpm: 60 });
+    expect(tempo.bpm).toBe(90);
+  });
+
+  it('the running clock wins over it', () => {
+    const tempo = createTempo();
+    tempo.setOrchidBpm(90);
+    run(tempo, { ms: 1000 });
+    expect(tempo.from).toBe('clock');
+    expect(tempo.bpm).toBeCloseTo(120, 0);
+  });
+
+  it('is ignored when the source is manual', () => {
+    const tempo = createTempo();
+    tempo.setOrchidBpm(95);
+    tempo.advance(1, 5000, { source: 'manual', manualBpm: 60 });
+    expect(tempo.bpm).toBe(60);
+    expect(tempo.from).toBe('manual');
+  });
+
+  it('ignores 0, which would stop the texts', () => {
+    const tempo = createTempo();
+    tempo.setOrchidBpm(0);
+    tempo.advance(1, 5000, { source: 'orchid', manualBpm: 60 });
+    expect(tempo.bpm).toBe(60);
+    expect(tempo.from).toBe('manual');
   });
 });

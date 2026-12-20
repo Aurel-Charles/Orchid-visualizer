@@ -1,5 +1,6 @@
 // Web MIDI: find Orchid, listen to it, turn its messages into notes.
 // Orchid sends chord notes on channel 3, the bass on channel 2, performed notes (arp, strum) on channel 1.
+// Its tempo knob sends CC112 on channel 1, the value being the BPM.
 import { midiStore } from '../store/live.js';
 import { log } from './log.js';
 import { noteName } from './chords.js';
@@ -30,7 +31,9 @@ export function onMessage(e) {
   else if (type === 0xb0) log(`ch${ch} CC${d1} = ${d2}`);
   if (type === 0x90 && d2 > 0) noteOn(ch, d1, d2);
   else if (type === 0x80 || (type === 0x90 && d2 === 0)) noteOff(ch, d1);
-  else if (type === 0xb0 && (d1 === 123 || d1 === 120)) allOff(); // All notes off / All sound off
+  else if (type === 0xb0 && (d1 === 123 || d1 === 120))
+    allOff(); // All notes off / All sound off
+  else if (type === 0xb0 && ch === 1 && d1 === 112) tempo.setOrchidBpm(d2); // the Orchid's tempo knob
 }
 
 function setStatus(status, short, connected) {

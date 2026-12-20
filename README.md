@@ -11,7 +11,8 @@ It is the React + Vite rewrite of `orchid-pixel-screen.html`: same look and beha
   Moon, Saturn, Hypercube, Radar, Life, Orchid) that react to the notes you hold, plus **your own texts**.
 - **Bliss texts**: write texts in the menu; they are saved, and the ticked ones take turns with the clips and motifs
   (clips → texts → motifs). Each text is shown Auto, Fixed, Scrolling or Word by word, with a stretched or a pixel
-  font. Words and scrolling move with the tempo: the Orchid's MIDI clock when it sends one, otherwise a BPM you set.
+  font. Words and scrolling move with the tempo: the Orchid's MIDI clock while it plays, its tempo knob when it's
+  stopped, otherwise a BPM you set.
 - **Looks**: screen colours (ORC-1, N20…), pixel size, noise, a TV or Computer frame, a background, and a CRT tube
   effect (curvature, scanlines, glow…) drawn by a WebGL shader.
 - **No Orchid?** The computer keyboard works as one (keys 1–8 are the chord pads), and the Demo button plays by
@@ -76,8 +77,10 @@ Between them, the **stores** (`src/store/`): the saved settings and the live sta
 reads and changes them; when it changes one it calls `bump()`, and the components that use it re-render.
 
 Orchid sends chord notes on MIDI channel 3, the bass on channel 2 and performed notes (arp, strum) on channel 1.
-The texts' tempo comes from MIDI clock (24 ticks per beat): if no tick arrived in the last half second, it goes on at
-the menu's BPM. The MIDI log says once when a clock starts arriving; the ticks themselves are never logged.
+The texts' tempo comes from MIDI clock (24 ticks per beat), which Orchid sends while it plays. If no tick arrived in
+the last half second, it goes on at the Orchid's last known BPM: the one its tempo knob sends (CC112 on channel 1, the
+value being the BPM), or else the last one measured from the clock. Before Orchid has sent either, the menu's BPM is
+used. The MIDI log says once when a clock starts arriving; the ticks themselves are never logged.
 
 Each frame is made in three steps (`src/engine/screen/render.js`):
 
@@ -116,7 +119,7 @@ src/
     notes.js                  notes in → chord name, "new chord", screen on / off
     clips.js                  videos, photos, webcam, and the rotation of clips, texts and motifs
     rotation.js               the rotation's order as plain numbers (tested)
-    tempo.js                  the texts' tempo: MIDI clock, or the manual BPM (tested)
+    tempo.js                  the texts' tempo: MIDI clock, the Orchid's BPM, or the manual BPM (tested)
     actions.js                what some menu buttons do (mode, release, size, adding clips, texts…)
     midi.js                   finds the Orchid and listens to it
     keyboard.js               the computer keyboard as an Orchid

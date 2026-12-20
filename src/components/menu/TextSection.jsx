@@ -1,5 +1,5 @@
 // Bliss texts: your own texts, saved with their settings. The ticked ones take turns with the clips and motifs,
-// shown fixed, scrolling or word by word, in time with the Orchid's clock or a BPM of your own.
+// shown fixed, scrolling or word by word, in time with the Orchid (its clock or its tempo knob) or a BPM of your own.
 import { useEffect, useState } from 'react';
 import { useSettings, set } from '../../store/settings.js';
 import { clipStore } from '../../store/live.js';
@@ -43,7 +43,7 @@ function summary(t) {
 
 // The tempo as the menu shows it, read once a second (not at every frame)
 function useTempo() {
-  const read = () => ({ bpm: tempo.bpm, fromClock: tempo.fromClock });
+  const read = () => ({ bpm: tempo.bpm, from: tempo.from });
   const [now, setNow] = useState(read);
   useEffect(() => {
     const id = setInterval(() => setNow(read()), 1000);
@@ -118,9 +118,11 @@ export default function TextSection() {
   const status =
     s.textTempo === 'manual'
       ? `Manual: ${s.textBpm} BPM`
-      : t.fromClock
+      : t.from === 'clock'
         ? `Orchid clock: ${fmt1(t.bpm)} BPM`
-        : `No clock from the Orchid: using ${s.textBpm} BPM`;
+        : t.from === 'orchid'
+          ? `Orchid tempo: ${fmt1(t.bpm)} BPM`
+          : `Nothing from the Orchid yet: using ${s.textBpm} BPM`;
   return (
     <Section title="Bliss texts" fold="texts">
       <div className="clips">
