@@ -12,6 +12,7 @@ import { curTheme } from './theme.js';
 import { setRes, resize } from './resolution.js';
 import { present } from './crt.js';
 import { setDT } from '../motifs/helpers.js';
+import { tempo } from '../tempo.js';
 import { log } from '../log.js';
 
 // 4×4 ordered dithering (Bayer): turns greys into a regular pattern of on / off pixels (used by the motifs)
@@ -52,6 +53,7 @@ function drawFrame(now) {
   lastNow = now;
   S.t += S.dt;
   setDT(S.dt);
+  tempo.advance(S.dt, now, { source: settings.textTempo, manualBpm: settings.textBpm });
   const { GW, GH, lum } = S,
     th = curTheme(),
     d = S.img.data;

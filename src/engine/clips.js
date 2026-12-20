@@ -6,6 +6,7 @@ import { log } from './log.js';
 import { readLum } from './screen/picture.js';
 import { MOTIFS, motifOn } from './motifs/index.js';
 import { onPositions, nextPos, posToItem, itemToPos } from './rotation.js';
+import { tempo } from './tempo.js';
 
 // Videos live in the page (tiny, nearly invisible) so Chrome keeps decoding their frames
 const bin = document.createElement('div');
@@ -166,7 +167,7 @@ export function nextClip() {
   S.clipIndex = item?.kind === 'clip' ? item.index : -1;
   S.textIndex = item?.kind === 'text' ? item.index : -1;
   S.genMode = item?.kind === 'motif' ? item.index : -1;
-  if (item?.kind === 'text') S.textStart = 0; // set to the tempo's beat count in Task 3
+  if (item?.kind === 'text') S.textStart = tempo.beats; // words count from here (see text/steps.js)
   clipStore.bump();
   const c = current();
   if (c && c.kind === 'video') {

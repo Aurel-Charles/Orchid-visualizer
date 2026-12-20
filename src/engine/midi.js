@@ -4,12 +4,25 @@ import { midiStore } from '../store/live.js';
 import { log } from './log.js';
 import { noteName } from './chords.js';
 import { noteOn, noteOff, allOff } from './notes.js';
+import { tempo } from './tempo.js';
 
 let access = null,
-  port = null;
+  port = null,
+  clockSeen = false; // said once in the log when the clock starts arriving (the ticks themselves are never logged)
 
 export function onMessage(e) {
-  const [st, d1, d2] = e.data,
+  const st = e.data[0];
+  // System real-time: clock (24 per beat), start, stop… They only drive the texts' tempo.
+  if (st >= 0xf8) {
+    if (st === 0xf8) {
+      tempo.tick(e.timeStamp || performance.now());
+      if (!clockSeen) log('MIDI clock received: texts can follow it');
+      clockSeen = true;
+    } else if (st === 0xfa) tempo.start();
+    else if (st === 0xfc) tempo.stop();
+    return;
+  }
+  const [, d1, d2] = e.data,
     type = st & 0xf0,
     ch = (st & 0x0f) + 1;
   if (type === 0x90 && d2 > 0) log(`ch${ch} on  ${noteName(d1)}`);
