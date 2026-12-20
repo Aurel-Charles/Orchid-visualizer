@@ -152,10 +152,14 @@ export default function TextSection() {
               aria-label={'Play ' + x.text}
               onChange={e => tickText(x.id, e.target.checked)}
             />
-            <span className="nm" title={x.text}>
-              {x.text}
+            <span className="txt">
+              <span className="nm" title={x.text}>
+                {x.text}
+              </span>
+              <span className="sum" title={summary(x)}>
+                {summary(x)}
+              </span>
             </span>
-            <span className="sum">{summary(x)}</span>
             {i === S.textIndex && <span className="now">NOW</span>}
             <button className="edit" aria-label={'Edit ' + x.text} onClick={() => setEditing({ ...x })}>
               ✎

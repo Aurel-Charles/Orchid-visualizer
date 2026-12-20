@@ -463,10 +463,26 @@
 .mgrid .cliprow:nth-child(odd) {
   border-right: 1px solid #1a1a1a;
 }
+/* a Bliss text: its words, its settings underneath (both cut with … rather than pushing the buttons out) */
+.cliprow .txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
 .cliprow .sum {
   font: 10px var(--mono);
   color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+.cliprow .now,
+.cliprow .edit,
+.cliprow .del,
+.cliprow input {
+  flex-shrink: 0;
 }
 .cliprow .edit,
 .cliprow .del {
