@@ -1,17 +1,25 @@
 // Bliss texts as saved in the settings (settings.texts). Plain data, no screen: every function returns a new
 // array, so the settings are never changed in place (set('texts', …) then saves and redraws the menu).
 //
-//   { id, text, on, display, speed, font, timing }
-//   display: 'auto' | 'fixed' | 'scroll' | 'words'   speed: beats per step (0.5 | 1 | 2 | 4)
+//   { id, text, on, display, speed, font, timing, reverse }
+//   display: 'auto' | 'fixed' | 'scroll' | 'words'   speed: beats per step (0.25 | 0.5 | 1 | 2 | 4)
 //   font: 'stretched' | 'pixel'                      timing: 'beat' (on the beat) | 'chord' (from the chord)
+//   reverse: scrolls left to right, words go from the last to the first
 
 export const MAX_TEXT = 200;
-export const TEXT_DEFAULTS = { on: true, display: 'auto', speed: 1, font: 'stretched', timing: 'beat' };
+export const TEXT_DEFAULTS = {
+  on: true,
+  display: 'auto',
+  speed: 1,
+  font: 'stretched',
+  timing: 'beat',
+  reverse: false,
+};
 
 // The allowed values of each setting (the first one is the default)
 const CHOICES = {
   display: ['auto', 'fixed', 'scroll', 'words'],
-  speed: [1, 0.5, 2, 4],
+  speed: [1, 0.25, 0.5, 2, 4],
   font: ['stretched', 'pixel'],
   timing: ['beat', 'chord'],
 };
@@ -29,7 +37,7 @@ const nextId = texts => texts.reduce((m, t) => Math.max(m, t.id), 0) + 1;
 function validOptions(opts) {
   const out = {};
   for (const [k, allowed] of Object.entries(CHOICES)) if (allowed.includes(opts[k])) out[k] = opts[k];
-  if (typeof opts.on === 'boolean') out.on = opts.on;
+  for (const k of ['on', 'reverse']) if (typeof opts[k] === 'boolean') out[k] = opts[k];
   return out;
 }
 
@@ -67,4 +75,11 @@ export function loadTexts(saved) {
 
 // What the menu's editor saves: the words and the display settings, never the tick (ticking a text while its
 // editor is open must not be undone by Save)
-export const editPatch = ({ text, display, speed, font, timing }) => ({ text, display, speed, font, timing });
+export const editPatch = ({ text, display, speed, font, timing, reverse }) => ({
+  text,
+  display,
+  speed,
+  font,
+  timing,
+  reverse,
+});

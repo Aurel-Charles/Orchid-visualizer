@@ -19,4 +19,16 @@ export function stepAt({ beats, startBeat, speed, timing }) {
 // The same, with the fraction (for a smooth scroll)
 export const progressAt = ({ beats, startBeat, speed }) => Math.max(0, (beats - startBeat) / speed);
 
-export const pick = (list, step) => (list.length ? list[step % list.length] : '');
+// The word for a step, looping; reversed: from the last word to the first
+export function pick(list, step, reverse = false) {
+  if (!list.length) return '';
+  const i = step % list.length;
+  return list[reverse ? list.length - 1 - i : i];
+}
+
+// Where a scrolling text's left edge is: it comes in from the right and moves left by `step` px per step, looping
+// once it is a screen past the left edge. Reversed: it comes in from the left and moves right.
+export function scrollX({ progress, step, width, screen, reverse = false }) {
+  const travelled = (progress * step) % (width + screen);
+  return reverse ? travelled - width : screen - travelled;
+}

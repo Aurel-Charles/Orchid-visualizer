@@ -4,7 +4,7 @@ import { S } from '../state.js';
 import { readLum } from './picture.js';
 import { tempo } from '../tempo.js';
 import { plainSegs, measureSegs, stretchScales, clearSource, drawSegs } from './chordText.js';
-import { wordsOf, stepAt, progressAt, pick } from '../text/steps.js';
+import { wordsOf, stepAt, progressAt, pick, scrollX } from '../text/steps.js';
 import { GLYPH_H, ADVANCE, pixelWidth, pixelScale, drawPixelText } from '../text/pixelFont.js';
 import { resolveDisplay } from '../text/layout.js';
 
@@ -46,8 +46,8 @@ function drawFit(str, pixel) {
   drawSegs(m, sx, sy, margin, margin);
 }
 
-// The string moving right to left, one character per step, looping with a screen-wide gap
-function drawScroll(str, pixel, progress) {
+// The string moving right to left (reversed: left to right), one character per step, looping with a screen-wide gap
+function drawScroll(str, pixel, progress, reverse) {
   const { GW, GH, srcX } = S;
   let width, step, place;
   if (pixel) {
@@ -63,10 +63,10 @@ function drawScroll(str, pixel, progress) {
     step = width / Math.max(1, [...str].length);
     place = x => drawSegs(m, sy, sy, x, margin);
   }
-  place(Math.round(GW - ((progress * step) % (width + GW))));
+  place(Math.round(scrollX({ progress, step, width, screen: GW, reverse })));
 }
 
-// Draw the text t ({ text, display, speed, font, timing }) into the source picture
+// Draw the text t ({ text, display, speed, font, timing, reverse }) into the source picture
 export function sampleText(t) {
   clearSource();
   if (tempo.beats < S.textStart) S.textStart = tempo.beats; // the Orchid's Start put the count back to 0: begin again
@@ -74,8 +74,8 @@ export function sampleText(t) {
   const info = infoOf(t.text);
   const mode = resolveDisplay(t.display, t.font, info);
   const pos = { beats: tempo.beats, startBeat: S.textStart, speed: t.speed, timing: t.timing };
-  if (mode === 'words') drawFit(pick(info.words, stepAt(pos)), pixel);
-  else if (mode === 'scroll') drawScroll(t.text, pixel, progressAt(pos));
+  if (mode === 'words') drawFit(pick(info.words, stepAt(pos), t.reverse), pixel);
+  else if (mode === 'scroll') drawScroll(t.text, pixel, progressAt(pos), t.reverse);
   else drawFit(t.text, pixel);
   readLum();
   return true;

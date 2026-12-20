@@ -16,6 +16,7 @@ const DISPLAYS = [
   ['words', 'Word by word'],
 ];
 const SPEEDS = [
+  [0.25, '¼'],
   [0.5, '½'],
   [1, '1'],
   [2, '2'],
@@ -24,6 +25,10 @@ const SPEEDS = [
 const TIMINGS = [
   ['beat', 'On the beat'],
   ['chord', 'From the chord'],
+];
+const DIRECTIONS = [
+  [false, 'Normal'],
+  [true, 'Reverse'],
 ];
 const FONTS = [
   ['stretched', 'Stretched'],
@@ -37,6 +42,7 @@ const moves = display => display === 'scroll' || display === 'words'; // these f
 function summary(t) {
   const parts = [labelOf(DISPLAYS, t.display)];
   if (moves(t.display)) parts.push(`${labelOf(SPEEDS, t.speed)} beat${t.speed > 1 ? 's' : ''}`);
+  if (moves(t.display) && t.reverse) parts.push('Reverse');
   if (t.font === 'pixel') parts.push('Pixel');
   return parts.join(' · ');
 }
@@ -91,6 +97,10 @@ function Editor({ start, onDone }) {
           <div className="opt">
             Timing
             <Seg options={TIMINGS} value={draft.timing} onChange={v => change({ timing: v })} />
+          </div>
+          <div className="opt">
+            Direction
+            <Seg options={DIRECTIONS} value={draft.reverse} onChange={v => change({ reverse: v })} />
           </div>
         </>
       )}

@@ -28,6 +28,7 @@ describe('addText', () => {
       display: 'auto',
       speed: 1,
       font: 'stretched',
+      reverse: false,
       timing: 'beat',
     });
   });
@@ -88,7 +89,16 @@ describe('loadTexts', () => {
   });
 
   it('keeps valid fields, including unticked', () => {
-    const t = { id: 5, text: 'a', on: false, display: 'scroll', speed: 0.5, font: 'pixel', timing: 'chord' };
+    const t = {
+      id: 5,
+      text: 'a',
+      on: false,
+      display: 'scroll',
+      speed: 0.5,
+      font: 'pixel',
+      timing: 'chord',
+      reverse: true,
+    };
     expect(loadTexts([t])).toEqual([t]);
   });
 
@@ -104,7 +114,38 @@ describe('loadTexts', () => {
 
 describe('editPatch', () => {
   it('keeps only what the editor changes, never the tick (so Save cannot undo a tick made meanwhile)', () => {
-    const draft = { id: 1, text: 'a', on: false, display: 'words', speed: 2, font: 'pixel', timing: 'chord' };
-    expect(editPatch(draft)).toEqual({ text: 'a', display: 'words', speed: 2, font: 'pixel', timing: 'chord' });
+    const draft = {
+      id: 1,
+      text: 'a',
+      on: false,
+      display: 'words',
+      speed: 2,
+      font: 'pixel',
+      timing: 'chord',
+      reverse: true,
+    };
+    expect(editPatch(draft)).toEqual({
+      text: 'a',
+      display: 'words',
+      speed: 2,
+      font: 'pixel',
+      timing: 'chord',
+      reverse: true,
+    });
+  });
+});
+
+describe('quarter-beat speed and reverse', () => {
+  it('accepts a quarter beat per step', () => {
+    expect(addText([], 'a', { speed: 0.25 })[0].speed).toBe(0.25);
+  });
+
+  it('keeps reverse only when it is a boolean', () => {
+    expect(addText([], 'a', { reverse: true })[0].reverse).toBe(true);
+    expect(addText([], 'a', { reverse: 'yes' })[0].reverse).toBe(false);
+  });
+
+  it('texts saved before reverse existed load with reverse off', () => {
+    expect(loadTexts([{ id: 1, text: 'a', speed: 1 }])[0].reverse).toBe(false);
   });
 });

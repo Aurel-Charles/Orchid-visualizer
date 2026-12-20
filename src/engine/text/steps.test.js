@@ -1,7 +1,7 @@
 // Which word (or how far the scroll has gone) for a Bliss text, from the tempo's beat count.
 // Run: npm test
 import { describe, it, expect } from 'vitest';
-import { wordsOf, stepAt, progressAt, pick } from './steps.js';
+import { wordsOf, stepAt, progressAt, pick, scrollX } from './steps.js';
 
 describe('wordsOf', () => {
   it('splits on spaces, without empty words', () => {
@@ -74,5 +74,29 @@ describe('pick', () => {
 
   it('gives an empty string for an empty list', () => {
     expect(pick([], 3)).toBe('');
+  });
+});
+
+describe('pick, reversed', () => {
+  it('goes from the last word to the first, then loops', () => {
+    const w = ['a', 'b', 'c'];
+    expect([0, 1, 2, 3].map(i => pick(w, i, true))).toEqual(['c', 'b', 'a', 'c']);
+  });
+});
+
+describe('scrollX', () => {
+  // text 100 px wide, screen 50 px, 10 px per step: a loop is 150 px
+  const at = (progress, reverse) => scrollX({ progress, step: 10, width: 100, screen: 50, reverse });
+
+  it('starts just off the right edge and moves left', () => {
+    expect(at(0, false)).toBe(50);
+    expect(at(1, false)).toBe(40);
+    expect(at(15, false)).toBe(50); // looped
+  });
+
+  it('reversed: starts just off the left edge and moves right', () => {
+    expect(at(0, true)).toBe(-100);
+    expect(at(1, true)).toBe(-90);
+    expect(at(15, true)).toBe(-100); // looped
   });
 });
