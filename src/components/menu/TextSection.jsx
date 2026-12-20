@@ -5,7 +5,7 @@ import { useSettings, set } from '../../store/settings.js';
 import { clipStore } from '../../store/live.js';
 import { S } from '../../engine/state.js';
 import { tempo } from '../../engine/tempo.js';
-import { MAX_TEXT, TEXT_DEFAULTS } from '../../engine/text/model.js';
+import { MAX_TEXT, TEXT_DEFAULTS, editPatch } from '../../engine/text/model.js';
 import { saveNewText, editText, tickText, deleteText } from '../../engine/actions.js';
 import { Section, Row, Seg, RangeRow, fmt1 } from './controls.jsx';
 
@@ -59,7 +59,7 @@ function Editor({ start, onDone }) {
   const empty = !draft.text.trim();
   const save = () => {
     if (empty) return;
-    const ok = draft.id ? editText(draft.id, draft) : saveNewText(draft.text, draft);
+    const ok = draft.id ? editText(draft.id, editPatch(draft)) : saveNewText(draft.text, draft);
     if (ok) onDone();
   };
   return (

@@ -64,3 +64,7 @@ export function loadTexts(saved) {
   }
   return out;
 }
+
+// What the menu's editor saves: the words and the display settings, never the tick (ticking a text while its
+// editor is open must not be undone by Save)
+export const editPatch = ({ text, display, speed, font, timing }) => ({ text, display, speed, font, timing });
