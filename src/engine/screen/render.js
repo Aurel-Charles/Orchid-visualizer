@@ -8,6 +8,7 @@ import { settings } from '../../store/settings.js';
 import { current, sampleClip } from '../clips.js';
 import { MOTIFS, motifOn, sampleGen } from '../motifs/index.js';
 import { sampleChord } from './chordText.js';
+import { sampleText } from './textDraw.js';
 import { curTheme } from './theme.js';
 import { setRes, resize } from './resolution.js';
 import { present } from './crt.js';
@@ -75,6 +76,8 @@ function drawFrame(now) {
         for (let i = 0; i < lum.length; i++) m += lum[i];
         cut = Math.min(0.8, Math.max(0.2, m / lum.length)) + settings.thr / 100;
       }
+    } else if (S.textIndex >= 0 && settings.texts[S.textIndex]?.on) {
+      have = sampleText(settings.texts[S.textIndex]); // thresholded like the chord name (cut 0.5)
     } else if (S.genMode >= 0 && motifOn(MOTIFS[S.genMode])) {
       sampleGen();
       have = true;
