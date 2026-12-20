@@ -10,7 +10,7 @@ It is the React + Vite rewrite of `orchid-pixel-screen.html`: same look and beha
 - **Bliss mode** plays your clips (videos, photos, webcam) and 10 animated motifs (Blobs, Ripples, Plasma, Earth,
   Moon, Saturn, Hypercube, Radar, Life, Orchid) that react to the notes you hold, plus **your own texts**.
 - **Bliss texts**: write texts in the menu; they are saved, and the ticked ones take turns with the clips and motifs
-  (clips → texts → motifs). Each text is shown Auto, Fixed, Scrolling or Word by word, with a stretched or a pixel
+  (clips → texts → motifs). Each text is shown Auto, Fixed, Scrolling, Word by word or Letter by letter, with a stretched or a pixel
   font. Words and scrolling move with the tempo: the Orchid's MIDI clock while it plays, its tempo knob when it's
   stopped, otherwise a BPM you set.
 - **Looks**: screen colours (ORC-1, N20…), pixel size, noise, a TV or Computer frame, a background, and a CRT tube
@@ -131,7 +131,7 @@ src/
       resolution.js           pixel size (Off / Fine / Medium / Coarse) and on-screen size
       theme.js                the colours of each look
       chordText.js            text stretched across the screen: the chord name, and the texts
-      textDraw.js             the Bliss texts on screen: fixed, scrolling or word by word
+      textDraw.js             the Bliss texts on screen: fixed, scrolling, word or letter by letter
       picture.js              reads the source picture (colours + brightness)
       crt.js                  sends the screen and the settings to the shader
       crt.vert.glsl           the shader, vertex part (a plain rectangle)

@@ -39,3 +39,10 @@ describe('resolveDisplay', () => {
     expect(resolveDisplay('scroll', 'stretched', { stretchRatio: 2 })).toBe('scroll');
   });
 });
+
+describe('letter by letter', () => {
+  it('stays letter by letter whatever the size', () => {
+    expect(resolveDisplay('letters', 'pixel', { pixelScale: 0 })).toBe('letters');
+    expect(resolveDisplay('letters', 'stretched', { stretchRatio: 0.1 })).toBe('letters');
+  });
+});

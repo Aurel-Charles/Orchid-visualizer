@@ -149,3 +149,9 @@ describe('quarter-beat speed and reverse', () => {
     expect(loadTexts([{ id: 1, text: 'a', speed: 1 }])[0].reverse).toBe(false);
   });
 });
+
+describe('letter by letter display', () => {
+  it('is a valid display', () => {
+    expect(addText([], 'a', { display: 'letters' })[0].display).toBe('letters');
+  });
+});

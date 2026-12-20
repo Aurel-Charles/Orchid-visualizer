@@ -1,7 +1,7 @@
 // Which word (or how far the scroll has gone) for a Bliss text, from the tempo's beat count.
 // Run: npm test
 import { describe, it, expect } from 'vitest';
-import { wordsOf, stepAt, progressAt, pick, scrollX } from './steps.js';
+import { wordsOf, lettersOf, stepAt, progressAt, pick, scrollX } from './steps.js';
 
 describe('wordsOf', () => {
   it('splits on spaces, without empty words', () => {
@@ -98,5 +98,19 @@ describe('scrollX', () => {
     expect(at(0, true)).toBe(-100);
     expect(at(1, true)).toBe(-90);
     expect(at(15, true)).toBe(-100); // looped
+  });
+});
+
+describe('lettersOf', () => {
+  it('gives each character, the space between words included (a dark step)', () => {
+    expect(lettersOf('Été ok')).toEqual(['É', 't', 'é', ' ', 'o', 'k']);
+  });
+
+  it('counts an emoji as one character', () => {
+    expect(lettersOf('a😀')).toEqual(['a', '😀']);
+  });
+
+  it('gives nothing for an empty text', () => {
+    expect(lettersOf('')).toEqual([]);
   });
 });

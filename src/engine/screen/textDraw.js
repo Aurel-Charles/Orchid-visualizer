@@ -1,10 +1,10 @@
-// Bliss texts on the screen: fixed, scrolling or word by word, with the stretched or the pixel font.
+// Bliss texts on the screen: fixed, scrolling, word by word or letter by letter, with the stretched or the pixel font.
 // Words and scrolling move with the tempo (tempo.js), counted from when the text came up (S.textStart).
 import { S } from '../state.js';
 import { readLum } from './picture.js';
 import { tempo } from '../tempo.js';
 import { plainSegs, measureSegs, stretchScales, clearSource, drawSegs } from './chordText.js';
-import { wordsOf, stepAt, progressAt, pick, scrollX } from '../text/steps.js';
+import { wordsOf, lettersOf, stepAt, progressAt, pick, scrollX } from '../text/steps.js';
 import { GLYPH_H, ADVANCE, pixelWidth, pixelScale, drawPixelText } from '../text/pixelFont.js';
 import { resolveDisplay } from '../text/layout.js';
 
@@ -25,7 +25,12 @@ function infoOf(str) {
   return cached(`i|${str}|${S.GW}x${S.GH}`, () => {
     const m = measured(str);
     const { sx, sy } = stretchScales(m);
-    return { stretchRatio: m.w ? sx / sy : 1, pixelScale: pixelScale(str, S.GW, S.GH), words: wordsOf(str) };
+    return {
+      stretchRatio: m.w ? sx / sy : 1,
+      pixelScale: pixelScale(str, S.GW, S.GH),
+      words: wordsOf(str),
+      letters: lettersOf(str),
+    };
   });
 }
 
@@ -74,7 +79,7 @@ export function sampleText(t) {
   const info = infoOf(t.text);
   const mode = resolveDisplay(t.display, t.font, info);
   const pos = { beats: tempo.beats, startBeat: S.textStart, speed: t.speed, timing: t.timing };
-  if (mode === 'words') drawFit(pick(info.words, stepAt(pos), t.reverse), pixel);
+  if (mode === 'words' || mode === 'letters') drawFit(pick(info[mode], stepAt(pos), t.reverse), pixel);
   else if (mode === 'scroll') drawScroll(t.text, pixel, progressAt(pos), t.reverse);
   else drawFit(t.text, pixel);
   readLum();

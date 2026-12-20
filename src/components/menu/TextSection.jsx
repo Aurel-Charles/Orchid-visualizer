@@ -1,5 +1,5 @@
 // Bliss texts: your own texts, saved with their settings. The ticked ones take turns with the clips and motifs,
-// shown fixed, scrolling or word by word, in time with the Orchid (its clock or its tempo knob) or a BPM of your own.
+// shown fixed, scrolling, word by word or letter by letter, in time with the Orchid (its clock or its tempo knob) or a BPM of your own.
 import { useEffect, useState } from 'react';
 import { useSettings, set } from '../../store/settings.js';
 import { clipStore } from '../../store/live.js';
@@ -14,6 +14,7 @@ const DISPLAYS = [
   ['fixed', 'Fixed'],
   ['scroll', 'Scroll'],
   ['words', 'Word by word'],
+  ['letters', 'Letter by letter'],
 ];
 const SPEEDS = [
   [0.25, '¼'],
@@ -36,7 +37,7 @@ const FONTS = [
 ];
 
 const labelOf = (list, v) => list.find(([x]) => x === v)?.[1];
-const moves = display => display === 'scroll' || display === 'words'; // these follow the tempo
+const moves = display => ['scroll', 'words', 'letters'].includes(display); // these follow the tempo
 
 // "Word by word · 1 beat · Pixel"
 function summary(t) {

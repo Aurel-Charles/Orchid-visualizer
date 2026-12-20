@@ -2,9 +2,9 @@
 // array, so the settings are never changed in place (set('texts', …) then saves and redraws the menu).
 //
 //   { id, text, on, display, speed, font, timing, reverse }
-//   display: 'auto' | 'fixed' | 'scroll' | 'words'   speed: beats per step (0.25 | 0.5 | 1 | 2 | 4)
+//   display: 'auto' | 'fixed' | 'scroll' | 'words' | 'letters'   speed: beats per step (0.25 | 0.5 | 1 | 2 | 4)
 //   font: 'stretched' | 'pixel'                      timing: 'beat' (on the beat) | 'chord' (from the chord)
-//   reverse: scrolls left to right, words go from the last to the first
+//   reverse: scrolls left to right, words (or letters) go from the last to the first
 
 export const MAX_TEXT = 200;
 export const TEXT_DEFAULTS = {
@@ -18,7 +18,7 @@ export const TEXT_DEFAULTS = {
 
 // The allowed values of each setting (the first one is the default)
 const CHOICES = {
-  display: ['auto', 'fixed', 'scroll', 'words'],
+  display: ['auto', 'fixed', 'scroll', 'words', 'letters'],
   speed: [1, 0.25, 0.5, 2, 4],
   font: ['stretched', 'pixel'],
   timing: ['beat', 'chord'],

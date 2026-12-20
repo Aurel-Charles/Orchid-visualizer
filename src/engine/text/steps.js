@@ -8,6 +8,9 @@ const EPS = 1e-9;
 
 export const wordsOf = text => text.split(/\s+/).filter(Boolean);
 
+// Each character (an emoji counts as one); the space between two words stays, as a dark step
+export const lettersOf = text => [...text];
+
 export function stepAt({ beats, startBeat, speed, timing }) {
   const step =
     timing === 'beat'
