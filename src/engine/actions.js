@@ -7,6 +7,7 @@ import { hideScreen } from './notes.js';
 import { nextClip, stopClip, addFiles, setCam, camOn } from './clips.js';
 import { setRes, resize } from './screen/resolution.js';
 import { MOTIFS } from './motifs/index.js';
+import { addText, updateText, removeText } from './text/model.js';
 
 export function setMode(m) {
   set('mode', m);
@@ -57,5 +58,47 @@ export function tickAllMotifs(on) {
   settings.motifOff = on ? [] : [...MOTIFS];
   touch();
   if (!on && S.genMode >= 0) S.clipShown = false;
+  clipStore.bump();
+}
+
+// ---- Bliss texts (saved in settings.texts). Changing the text on screen shows at once.
+
+const textAt = id => settings.texts.findIndex(t => t.id === id);
+
+// A new text; like adding clips, switches to Bliss so you see it. Returns false if the text is empty.
+export function saveNewText(text, opts) {
+  const next = addText(settings.texts, text, opts);
+  if (next === settings.texts) return false;
+  set('texts', next);
+  clipStore.bump();
+  if (settings.mode !== 'bliss') setMode('bliss');
+  return true;
+}
+
+// Change a text's words or settings. Returns false if the new text is empty.
+export function editText(id, patch) {
+  const next = updateText(settings.texts, id, patch);
+  if (next === settings.texts) return false;
+  set('texts', next);
+  clipStore.bump();
+  return true;
+}
+
+// Unticked while on screen: it goes, like a clip
+export function tickText(id, on) {
+  if (!on && textAt(id) === S.textIndex) S.clipShown = false;
+  set('texts', updateText(settings.texts, id, { on }));
+  clipStore.bump();
+}
+
+// Removed: the screen goes dark if it was on screen, and the text playing stays the same one
+export function deleteText(id) {
+  const i = textAt(id);
+  if (i < 0) return;
+  if (i === S.textIndex) {
+    S.textIndex = -1;
+    S.clipShown = false;
+  } else if (S.textIndex > i) S.textIndex--;
+  set('texts', removeText(settings.texts, id));
   clipStore.bump();
 }

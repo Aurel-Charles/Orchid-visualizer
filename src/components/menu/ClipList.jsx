@@ -11,14 +11,15 @@ import { Chevron } from './controls.jsx';
 export default function ClipList() {
   const s = useSettings();
   clipStore.use();
-  const ticked = S.clips.filter(c => c.on).length + MOTIFS.filter(motifOn).length;
+  // with your texts (their own section, below), which take turns too
+  const ticked = S.clips.filter(c => c.on).length + s.texts.filter(t => t.on).length + MOTIFS.filter(motifOn).length;
   const motifsOpen = s.folds.motifs !== false;
   return (
     <div className="clips">
       <div className="head">
         <span>Clips</span>
         <b>
-          {ticked} / {S.clips.length + MOTIFS.length} on
+          {ticked} / {S.clips.length + s.texts.length + MOTIFS.length} on
         </b>
       </div>
 

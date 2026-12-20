@@ -3,6 +3,7 @@ import { useSettings } from '../../store/settings.js';
 import { midiStore } from '../../store/live.js';
 import VisualizerSection from './VisualizerSection.jsx';
 import BlissSection from './BlissSection.jsx';
+import TextSection from './TextSection.jsx';
 import LookSection from './LookSection.jsx';
 import BackgroundSection from './BackgroundSection.jsx';
 import CctvSection from './CctvSection.jsx';
@@ -33,6 +34,7 @@ export default function Menu({ onClose, aligning, setAligning }) {
       </header>
       <VisualizerSection />
       <BlissSection />
+      <TextSection />
       <LookSection />
       <BackgroundSection aligning={aligning} setAligning={setAligning} />
       <CctvSection />

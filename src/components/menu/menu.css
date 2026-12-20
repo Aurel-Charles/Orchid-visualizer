@@ -463,6 +463,12 @@
 .mgrid .cliprow:nth-child(odd) {
   border-right: 1px solid #1a1a1a;
 }
+.cliprow .sum {
+  font: 10px var(--mono);
+  color: var(--dim);
+  white-space: nowrap;
+}
+.cliprow .edit,
 .cliprow .del {
   background: transparent;
   border: 0;
@@ -542,4 +548,45 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--dim);
+}
+
+/* Bliss texts: the editor under the list */
+.texted {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+  background: #0d0d0d;
+}
+.texted .opt {
+  display: grid;
+  gap: 6px;
+  font: 11px var(--mono);
+  color: var(--dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.texted .seg {
+  flex-wrap: wrap;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.texted .acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.textin {
+  width: 100%;
+  box-sizing: border-box;
+  background: #000;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  color: var(--fg);
+  font: 14px var(--sans);
+  padding: 9px 10px;
+}
+.textin:focus {
+  outline: none;
+  border-color: var(--green);
 }

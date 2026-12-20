@@ -29,7 +29,7 @@ export default function BlissSection() {
       </Row>
       <ClipList />
       <p className="note" style={{ marginTop: -4 }}>
-        Everything ticked takes turns, your clips and the built-in motifs: a new one at each chord.
+        Everything ticked takes turns, your clips, texts and the built-in motifs: a new one at each chord.
       </p>
       <Row>
         <span>Order</span>
