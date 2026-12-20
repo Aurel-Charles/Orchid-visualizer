@@ -8,7 +8,10 @@ It is the React + Vite rewrite of `orchid-pixel-screen.html`: same look and beha
 - **Chord mode** shows the name of the chord you play, stretched across the whole screen, written the way Orchid
   writes it.
 - **Bliss mode** plays your clips (videos, photos, webcam) and 10 animated motifs (Blobs, Ripples, Plasma, Earth,
-  Moon, Saturn, Hypercube, Radar, Life, Orchid) that react to the notes you hold.
+  Moon, Saturn, Hypercube, Radar, Life, Orchid) that react to the notes you hold, plus **your own texts**.
+- **Bliss texts**: write texts in the menu; they are saved, and the ticked ones take turns with the clips and motifs
+  (clips → texts → motifs). Each text is shown Auto, Fixed, Scrolling or Word by word, with a stretched or a pixel
+  font. Words and scrolling move with the tempo: the Orchid's MIDI clock when it sends one, otherwise a BPM you set.
 - **Looks**: screen colours (ORC-1, N20…), pixel size, noise, a TV or Computer frame, a background, and a CRT tube
   effect (curvature, scanlines, glow…) drawn by a WebGL shader.
 - **No Orchid?** The computer keyboard works as one (keys 1–8 are the chord pads), and the Demo button plays by
@@ -33,12 +36,12 @@ While `npm run dev` runs, every file you save is reloaded in the browser straigh
 npm run build      # builds dist/index.html: one single file that opens with a double-click
 ```
 
-| Command              | What it does                                                       |
-| -------------------- | ------------------------------------------------------------------ |
-| `npm test`           | runs the tests (`*.test.js`): chord names and CCTV curves          |
-| `npm run test:watch` | the same, rerun on every save                                      |
-| `npm run lint`       | looks for errors and unused code (ESLint)                          |
-| `npm run format`     | formats the code (Prettier); `npm run format:check` only checks it |
+| Command              | What it does                                                                   |
+| -------------------- | ------------------------------------------------------------------------------ |
+| `npm test`           | runs the tests (`*.test.js`): chord names, CCTV curves, rotation, tempo, texts |
+| `npm run test:watch` | the same, rerun on every save                                                  |
+| `npm run lint`       | looks for errors and unused code (ESLint)                                      |
+| `npm run format`     | formats the code (Prettier); `npm run format:check` only checks it             |
 
 **CI**: on every push to `main` and every pull request, GitHub Actions runs the tests, the lint, the format check
 and the build (`.github/workflows/ci.yml`). It only checks; it never deploys.
@@ -73,6 +76,8 @@ Between them, the **stores** (`src/store/`): the saved settings and the live sta
 reads and changes them; when it changes one it calls `bump()`, and the components that use it re-render.
 
 Orchid sends chord notes on MIDI channel 3, the bass on channel 2 and performed notes (arp, strum) on channel 1.
+The texts' tempo comes from MIDI clock (24 ticks per beat): if no tick arrived in the last half second, it goes on at
+the menu's BPM. The MIDI log says once when a clock starts arriving; the ticks themselves are never logged.
 
 Each frame is made in three steps (`src/engine/screen/render.js`):
 
@@ -109,8 +114,10 @@ src/
     state.js                  S: the shared state (screen size, notes held, clips, time…)
     chords.js                 chord naming, Orchid style, and the notes of each pad
     notes.js                  notes in → chord name, "new chord", screen on / off
-    clips.js                  videos, photos, webcam, and the clips + motifs rotation
-    actions.js                what some menu buttons do (mode, release, size, adding clips…)
+    clips.js                  videos, photos, webcam, and the rotation of clips, texts and motifs
+    rotation.js               the rotation's order as plain numbers (tested)
+    tempo.js                  the texts' tempo: MIDI clock, or the manual BPM (tested)
+    actions.js                what some menu buttons do (mode, release, size, adding clips, texts…)
     midi.js                   finds the Orchid and listens to it
     keyboard.js               the computer keyboard as an Orchid
     log.js                    the MIDI log shown in the menu
@@ -119,7 +126,8 @@ src/
       render.js               the animation loop (the three steps)
       resolution.js           pixel size (Off / Fine / Medium / Coarse) and on-screen size
       theme.js                the colours of each look
-      chordText.js            the chord name stretched across the screen
+      chordText.js            text stretched across the screen: the chord name, and the texts
+      textDraw.js             the Bliss texts on screen: fixed, scrolling or word by word
       picture.js              reads the source picture (colours + brightness)
       crt.js                  sends the screen and the settings to the shader
       crt.vert.glsl           the shader, vertex part (a plain rectangle)
@@ -129,6 +137,11 @@ src/
       helpers.js              shared tools (DT, M, ink, field, newChord…)
       land.js                 the continents map (for Earth)
       blobs.js … orchid.js    one file per motif
+    text/                     the Bliss texts, as plain data (all tested)
+      model.js                a saved text and its settings: add, edit, remove, load
+      steps.js                which word now, from the tempo (on the beat or from the chord)
+      layout.js               Auto: fixed or scrolling, from the text's size on screen
+      pixelFont.js            the 5×7 pixel font (French accents included)
 
   components/                 the React interface
     ErrorBoundary.jsx         a crash shows a message in place, not a blank page
@@ -136,7 +149,8 @@ src/
     Frames.jsx, frames.css    the TV and Computer frames
     Corner.jsx                the MIDI light and the menu button
     background/               the background (colour, video, photo) and its storage (IndexedDB)
-    menu/                     the settings panel, one file per section, plus shared controls
+    menu/                     the settings panel, one file per section (TextSection.jsx: the texts and the
+                              tempo), plus shared controls
 
   hooks/useShortcuts.js       keyboard shortcuts, keys → piano, drag and drop
   styles/                     fonts (Geist, self-hosted) and base styles
