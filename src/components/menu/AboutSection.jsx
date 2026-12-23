@@ -30,7 +30,7 @@ export default function AboutSection() {
       <p className="note">Made by Aurel.</p>
       <a className="pill about-link" href={REPO} target="_blank" rel="noopener noreferrer">
         <GithubMark />
-        <span>Aurel-Charles/Orchid-visualizer</span>
+        <span>GitHub</span>
         <ExternalLink size={12} strokeWidth={2} aria-hidden="true" />
       </a>
       <p className="note about-small">Fan-made, not affiliated with Telepathic Instruments.</p>
