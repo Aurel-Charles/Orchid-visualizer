@@ -1,18 +1,22 @@
-# Orchid Pixel Screen (React)
+# Orchid Screen visualizer
 
 [![CI](https://github.com/Aurel-Charles/Orchid-visualizer/actions/workflows/ci.yml/badge.svg)](https://github.com/Aurel-Charles/Orchid-visualizer/actions/workflows/ci.yml)
 
-A recreation of the Orchid V pixel screen in the browser, driven live by an Orchid over Web MIDI.
-It is the React + Vite rewrite of `orchid-pixel-screen.html`: same look and behaviour, split into small files.
+A recreation of the Orchid V pixel screen in the browser, driven live by a Telepathic Instruments Orchid (or any
+MIDI instrument) over Web MIDI. It is the React + Vite rewrite of `orchid-pixel-screen.html`: same look and
+behaviour, split into small files.
+
+**Try it**: [orchid-screen.netlify.app](https://orchid-screen.netlify.app), in Chrome.
 
 - **Chord mode** shows the name of the chord you play, stretched across the whole screen, written the way Orchid
   writes it.
 - **Bliss mode** plays your clips (videos, photos, webcam) and 10 animated motifs (Blobs, Ripples, Plasma, Earth,
   Moon, Saturn, Hypercube, Radar, Life, Orchid) that react to the notes you hold, plus **your own texts**.
 - **Bliss texts**: write texts in the menu; they are saved, and the ticked ones take turns with the clips and motifs
-  (clips → texts → motifs). Each text is shown Auto, Fixed, Scrolling, Word by word or Letter by letter, with a stretched or a pixel
-  font. Words and scrolling move with the tempo: the Orchid's MIDI clock while it plays, its tempo knob when it's
-  stopped, otherwise a BPM you set.
+  (clips → texts → motifs). Each text is shown Auto, Fixed, Scrolling, Word by word or Letter by letter, with a
+  stretched or a pixel font. Words and scrolling move with the tempo: the Orchid's MIDI clock while it plays, its
+  tempo knob when it's stopped, otherwise a BPM you set. A first browser starts with one scrolling text,
+  "Let's ABCDEFG".
 - **Looks**: screen colours (ORC-1, N20…), pixel size, noise, a TV or Computer frame, a background, and a CRT tube
   effect (curvature, scanlines, glow…) drawn by a WebGL shader.
 - **No Orchid?** The computer keyboard works as one (keys 1–8 are the chord pads), and the Demo button plays by
@@ -47,13 +51,29 @@ npm run build      # builds dist/index.html: one single file that opens with a d
 **CI**: on every push to `main` and every pull request, GitHub Actions runs the tests, the lint, the format check
 and the build (`.github/workflows/ci.yml`). It only checks; it never deploys.
 
-**When the page opens**, the screen plays a short boot animation (three piano keys standing up, like Orchid at
-power-up). Until the first note, it then tells you what to do if MIDI isn't working: allow MIDI in the browser,
-open the page in Chrome, or plug the Orchid in (or pick an input in Settings ▸ MIDI). A note hides it; it comes
-back if the MIDI state changes.
+**Online**: Netlify builds and publishes `main` at [orchid-screen.netlify.app](https://orchid-screen.netlify.app)
+after every push. The site is not listed by search engines for now (`noindex` in `index.html`, `public/robots.txt`
+and `public/_headers`).
+
+**When the page opens**, the screen plays a short boot animation, like Orchid at power-up: its three-key logo, cut
+into thin strips, slides in from the left, each strip a little after the one below. Until the first note, it then
+tells you what to do if MIDI isn't working: allow MIDI in the browser, open the page in Chrome, or plug the Orchid in
+(or pick an input in Settings ▸ MIDI). A note hides it; it comes back if the MIDI state changes.
 
 **Settings** are saved in the browser (`localStorage`, key `orchid-pixel-screen`). The built page
 (`dist/index.html`) and the old `orchid-pixel-screen.html` share them; the dev server (localhost) has its own.
+Defaults (for a browser with nothing saved) are in `src/store/settings.js`, and those of the CCTV effect in
+`src/store/cctv.js`.
+
+### Other instruments and DAWs
+
+Any MIDI input Chrome can see works: pick it in Settings ▸ MIDI. Notes on any channel but 2 count (channel 2 is
+taken as Orchid's bass and ignored), so a usual keyboard on channel 1 names chords and drives Bliss.
+
+From **Logic** (or another DAW) on a Mac: in Audio MIDI Setup, turn the **IAC Driver** on; in Logic, make an
+**External MIDI** track whose output is **IAC Driver Bus 1** (channel 1); in the page, pick IAC Driver Bus 1. To
+have the texts follow Logic's tempo, send MIDI clock to the IAC bus (Project Settings ▸ Synchronization ▸ MIDI). If
+notes double or hang, untick IAC as an input in Logic's MIDI settings, so Logic doesn't hear itself.
 
 ### Shortcuts
 
@@ -83,10 +103,11 @@ reads and changes them; when it changes one it calls `bump()`, and the component
 
 Orchid sends chord notes on MIDI channel 3, the bass on channel 2 and performed notes (arp, strum) on channel 1.
 The texts' tempo comes from MIDI clock (24 ticks per beat), which Orchid sends while it plays. If no tick arrived in
-the last half second, it goes on at the Orchid's last known BPM: the one its tempo knob sends (CC112 on channel 1, the
-value being the BPM), or else the last one measured from the clock. Before Orchid has sent either, the menu's BPM is
-used. A CC stops at 127 while Orchid's tempo goes to 200, so above 127 the knob only says "127 or more": a BPM above it
-measured from the clock is kept, otherwise 127 is used. Pressing play gives the exact tempo again. The MIDI log says once when a clock starts arriving; the ticks themselves are never logged.
+the last half second, it goes on at the Orchid's last known BPM: the one its tempo knob sends (CC112 on channel 1,
+the value being the BPM), or else the last one measured from the clock. Before Orchid has sent either, the menu's
+BPM is used. A CC stops at 127 while Orchid's tempo goes to 200, so above 127 the knob only says "127 or more": a BPM
+above it measured from the clock is kept, otherwise 127 is used. Pressing play gives the exact tempo again. The MIDI
+log says once when a clock starts arriving; the ticks themselves are never logged.
 
 Each frame is made in three steps (`src/engine/screen/render.js`):
 
@@ -102,7 +123,7 @@ own error boundary.
 ## Files
 
 ```
-index.html                    the empty page React mounts into
+index.html                    the empty page React mounts into: title, favicon ("WTF" in pixels), noindex
 public/                       copied as is: clips/ (default videos), robots.txt, _headers
 vite.config.js                Vite settings (single-file build)
 eslint.config.js              ESLint rules
@@ -156,7 +177,7 @@ src/
 
   components/                 the React interface
     ErrorBoundary.jsx         a crash shows a message in place, not a blank page
-    Screen.jsx                the canvas, starts the engine
+    Screen.jsx                the canvas, starts the engine (before the first paint: no size jump)
     Frames.jsx, frames.css    the TV and Computer frames
     Corner.jsx                the MIDI light and the menu button
     background/               the background (colour, video, photo) and its storage (IndexedDB)
@@ -301,3 +322,7 @@ Pixels setting), `t` (time in seconds), `srcX` (the canvas 2D context to draw on
 - **A look's colours**: `src/engine/screen/theme.js`
 - **The CCTV defaults**: `CCTV_DEFAULT` in `src/store/cctv.js`
 - **Chord naming**: `src/engine/chords.js`, with its tests in `chords.test.js`
+
+## Credits
+
+Made by Aurel. Fan-made, not affiliated with Telepathic Instruments.
