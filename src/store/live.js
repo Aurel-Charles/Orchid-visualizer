@@ -11,6 +11,7 @@ export const midiStore = createStore({
   status: 'Looking for MIDI…',
   short: 'Looking for MIDI',
   connected: false,
+  state: 'pending', // 'pending' (the browser asks) | 'refused' | 'unsupported' | 'none' (no input) | 'listening'
   ports: [],
   portId: '',
 });

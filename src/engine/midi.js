@@ -36,8 +36,8 @@ export function onMessage(e) {
   else if (type === 0xb0 && ch === 1 && d1 === 112) tempo.setOrchidBpm(d2); // the Orchid's tempo knob
 }
 
-function setStatus(status, short, connected) {
-  Object.assign(midiStore.value, { status, short, connected });
+function setStatus(status, short, state) {
+  Object.assign(midiStore.value, { status, short, state, connected: state === 'listening' });
   midiStore.bump();
 }
 
@@ -61,14 +61,14 @@ export function listen(id) {
   allOff();
   if (port) {
     port.onmidimessage = onMessage;
-    setStatus('Listening: ' + port.name, port.name + ' · listening', true);
-  } else setStatus('No MIDI input — plug Orchid in (USB-C, Enable USB Data).', 'No MIDI input', false);
+    setStatus('Listening: ' + port.name, port.name + ' · listening', 'listening');
+  } else setStatus('No MIDI input — plug Orchid in (USB-C, Enable USB Data).', 'No MIDI input', 'none');
 }
 
 export async function initMidi() {
   if (access) return;
   if (!navigator.requestMIDIAccess) {
-    setStatus('No Web MIDI here — open this page in Chrome.', 'Open in Chrome', false);
+    setStatus('No Web MIDI here — open this page in Chrome.', 'Open in Chrome', 'unsupported');
     return;
   }
   try {
@@ -76,6 +76,6 @@ export async function initMidi() {
     access.onstatechange = () => fillPorts();
     fillPorts();
   } catch (e) {
-    setStatus('MIDI access refused: ' + e.message, 'MIDI refused', false);
+    setStatus('MIDI access refused: ' + e.message, 'MIDI refused', 'refused');
   }
 }

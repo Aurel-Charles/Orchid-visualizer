@@ -15,6 +15,8 @@ import { present } from './crt.js';
 import { setDT } from '../motifs/helpers.js';
 import { tempo } from '../tempo.js';
 import { log } from '../log.js';
+import { midiStore } from '../../store/live.js';
+import { bootPhase, drawLogo, midiHint, drawLines } from './boot.js';
 
 // 4×4 ordered dithering (Bayer): turns greys into a regular pattern of on / off pixels (used by the motifs)
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
@@ -31,6 +33,33 @@ const view32 = a => new Uint32Array(a.buffer, a.byteOffset, a.length >> 2);
 let frame = 0,
   lastNow = 0,
   lastError = '';
+
+// When the page opens: the boot animation once, then the MIDI hint while the screen is idle.
+// A note ends both; the hint comes back if the MIDI state changes (Orchid unplugged…).
+let bootT0 = null,
+  bootOver = false,
+  hintGone = false,
+  hintState = '';
+
+// Draws the boot animation or the MIDI hint into S.lum when the screen has nothing else to show. True if it did.
+function drawIdle() {
+  const { GW, GH, lum } = S,
+    state = midiStore.value.state;
+  if (state !== hintState) {
+    hintState = state;
+    hintGone = false;
+  }
+  if (bootT0 === null) bootT0 = S.t;
+  const b = bootOver ? null : bootPhase(S.t - bootT0);
+  if (b && b.phase === 'done') bootOver = true;
+  if (b && b.phase === 'dark') return false;
+  const hint = !hintGone && midiHint(state);
+  if (bootOver && !hint) return false;
+  lum.fill(0);
+  if (!bootOver) drawLogo(lum, GW, GH, b.p);
+  else drawLines(lum, GW, GH, hint);
+  return true;
+}
 
 // One frame. The next one is asked for first: if something goes wrong in this frame (a motif, a clip…),
 // the error goes to the MIDI log (once) and the screen keeps running, rather than freezing during a show.
@@ -85,10 +114,13 @@ function drawFrame(now) {
       cut = -1;
     } // motif: -1 → ordered dithering
   }
+  let idle = false; // the boot animation or the MIDI hint
+  if (have) bootOver = hintGone = true;
+  else have = idle = drawIdle();
   const noiseAmt = Math.pow(settings.noise / 100, 2) * 0.5; // curved: fine control on light noise
   // ORIGINAL look: the clip or motif keeps its own colours, just made of big pixels
   const original =
-    settings.theme === 'Original' && have && (cut >= 0 || gen) && S.srcRGB && S.srcRGB.length === GW * GH * 4;
+    settings.theme === 'Original' && have && !idle && (cut >= 0 || gen) && S.srcRGB && S.srcRGB.length === GW * GH * 4;
   const px = view32(d),
     ON = pack(th.on),
     OFF = pack(th.off);
