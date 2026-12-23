@@ -3,8 +3,9 @@ import { S } from '../state.js';
 import { bgStore } from '../../store/live.js';
 import { warmMotifs } from '../motifs/index.js';
 
-// pixels across × down. Off: a classic smooth picture, worked out at a higher resolution, with no pixel grid
-export const RES = { Off: [560, 480], Fine: [224, 192], Medium: [160, 136], Coarse: [112, 96] };
+import { RES } from './sizes.js';
+
+export { RES };
 
 let warmTimer = null;
 
