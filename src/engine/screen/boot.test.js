@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BOOT, bootPhase, drawLogo, midiHint, hintLayout, drawLines } from './boot.js';
+import { BOOT, LOGO, bootPhase, drawLogo, midiHint, hintLayout, drawLines } from './boot.js';
 import { RES } from './sizes.js';
 
 const lit = buf => buf.reduce((n, v) => n + (v > 0 ? 1 : 0), 0);
@@ -40,8 +40,8 @@ describe('drawLogo', () => {
     drawLogo(buf, GW, GH, 1);
     const b = bbox(buf, GW);
     expect(Math.abs((b.x0 + b.x1) / 2 - GW / 2)).toBeLessThanOrEqual(1.5);
-    expect(Math.abs((b.y0 + b.y1) / 2 - GH / 2)).toBeLessThanOrEqual(1.5);
-    expect(b.y1 - b.y0).toBeGreaterThan(GH * 0.3); // a clear logo, not a dot
+    expect(Math.abs((b.y0 + b.y1) / 2 - GH * LOGO.cy)).toBeLessThanOrEqual(1.5); // a little below the middle, like Orchid
+    expect(b.y1 - b.y0).toBeGreaterThan(GH * 0.4); // a clear logo, not a dot
   });
   it('has dark gaps between the keys of the finished logo', () => {
     const buf = new Float32Array(GW * GH);
@@ -50,6 +50,24 @@ describe('drawLogo', () => {
       y = Math.round(b.y1 - (b.y1 - b.y0) * 0.25), // a row low down (below the black key) crosses three keys
       row = [...buf.slice(y * GW + b.x0, y * GW + b.x1 + 1)].map(v => (v > 0 ? 1 : 0)).join('');
     expect(row.replace(/1+/g, '1').replace(/0+/g, '0')).toBe('10101');
+  });
+  it('has the black key at the top of the first gap only', () => {
+    const buf = new Float32Array(GW * GH);
+    drawLogo(buf, GW, GH, 1);
+    const b = bbox(buf, GW),
+      w = b.x1 - b.x0 + 1,
+      dark = (y, x0, x1) => [...buf.slice(y * GW + b.x0 + x0, y * GW + b.x0 + x1)].filter(v => v === 0).length,
+      top = b.y0 + Math.round((b.y1 - b.y0) * 0.2),
+      key = [Math.round(w * 0.22), Math.round(w * 0.42)],
+      right = [Math.round(w * 0.5), Math.round(w * 0.95)];
+    expect(dark(top, ...key)).toBeGreaterThan(w * 0.08); // a wide dark key over the first gap
+    expect(dark(top, ...right)).toBeLessThanOrEqual(3); // only the thin second gap on the right
+  });
+  it('starts with the keys lying down, wider than tall', () => {
+    const buf = new Float32Array(GW * GH);
+    drawLogo(buf, GW, GH, 0);
+    const b = bbox(buf, GW);
+    expect(b.x1 - b.x0).toBeGreaterThan((b.y1 - b.y0) * 2);
   });
   it('starts as a smaller shape low on the left, then grows', () => {
     const early = new Float32Array(GW * GH),
