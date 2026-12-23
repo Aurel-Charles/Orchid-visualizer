@@ -37,15 +37,20 @@ While `npm run dev` runs, every file you save is reloaded in the browser straigh
 npm run build      # builds dist/index.html: one single file that opens with a double-click
 ```
 
-| Command              | What it does                                                                   |
-| -------------------- | ------------------------------------------------------------------------------ |
-| `npm test`           | runs the tests (`*.test.js`): chord names, CCTV curves, rotation, tempo, texts |
-| `npm run test:watch` | the same, rerun on every save                                                  |
-| `npm run lint`       | looks for errors and unused code (ESLint)                                      |
-| `npm run format`     | formats the code (Prettier); `npm run format:check` only checks it             |
+| Command              | What it does                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `npm test`           | runs the tests (`*.test.js`): chord names, CCTV curves, rotation, tempo, texts, boot |
+| `npm run test:watch` | the same, rerun on every save                                                        |
+| `npm run lint`       | looks for errors and unused code (ESLint)                                            |
+| `npm run format`     | formats the code (Prettier); `npm run format:check` only checks it                   |
 
 **CI**: on every push to `main` and every pull request, GitHub Actions runs the tests, the lint, the format check
 and the build (`.github/workflows/ci.yml`). It only checks; it never deploys.
+
+**When the page opens**, the screen plays a short boot animation (three piano keys standing up, like Orchid at
+power-up). Until the first note, it then tells you what to do if MIDI isn't working: allow MIDI in the browser,
+open the page in Chrome, or plug the Orchid in (or pick an input in Settings ▸ MIDI). A note hides it; it comes
+back if the MIDI state changes.
 
 **Settings** are saved in the browser (`localStorage`, key `orchid-pixel-screen`). The built page
 (`dist/index.html`) and the old `orchid-pixel-screen.html` share them; the dev server (localhost) has its own.
@@ -129,6 +134,8 @@ src/
     screen/
       render.js               the animation loop (the three steps)
       resolution.js           pixel size (Off / Fine / Medium / Coarse) and on-screen size
+      sizes.js                the pixel sizes themselves (no page needed, for the tests)
+      boot.js                 the boot animation and the MIDI hints shown before the first note
       theme.js                the colours of each look
       chordText.js            text stretched across the screen: the chord name, and the texts
       textDraw.js             the Bliss texts on screen: fixed, scrolling, word or letter by letter
