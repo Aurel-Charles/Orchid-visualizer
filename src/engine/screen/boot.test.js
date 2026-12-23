@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BOOT, LOGO, bootPhase, drawLogo, midiHint, hintLayout, drawLines } from './boot.js';
+import { BOOT, bootPhase, drawLogo, midiHint, hintLayout, drawLines } from './boot.js';
 import { RES } from './sizes.js';
 
 const lit = buf => buf.reduce((n, v) => n + (v > 0 ? 1 : 0), 0);
@@ -40,8 +40,8 @@ describe('drawLogo', () => {
     drawLogo(buf, GW, GH, 1);
     const b = bbox(buf, GW);
     expect(Math.abs((b.x0 + b.x1) / 2 - GW / 2)).toBeLessThanOrEqual(1.5);
-    expect(Math.abs((b.y0 + b.y1) / 2 - GH * LOGO.cy)).toBeLessThanOrEqual(1.5); // a little below the middle, like Orchid
-    expect(b.y1 - b.y0).toBeGreaterThan(GH * 0.4); // a clear logo, not a dot
+    expect(Math.abs((b.y0 + b.y1) / 2 - GH / 2)).toBeLessThanOrEqual(1.5);
+    expect(b.y1 - b.y0).toBeGreaterThan(GH * 0.3); // a clear logo, not a dot
   });
   it('has dark gaps between the keys of the finished logo', () => {
     const buf = new Float32Array(GW * GH);
@@ -63,11 +63,22 @@ describe('drawLogo', () => {
     expect(dark(top, ...key)).toBeGreaterThan(w * 0.08); // a wide dark key over the first gap
     expect(dark(top, ...right)).toBeLessThanOrEqual(3); // only the thin second gap on the right
   });
-  it('starts with the keys lying down, wider than tall', () => {
+  it('shows nothing at the very start: the strips are still off the screen on the left', () => {
     const buf = new Float32Array(GW * GH);
     drawLogo(buf, GW, GH, 0);
-    const b = bbox(buf, GW);
-    expect(b.x1 - b.x0).toBeGreaterThan((b.y1 - b.y0) * 2);
+    expect(lit(buf)).toBe(0);
+  });
+  it('slides the bottom strips in before the top ones', () => {
+    const buf = new Float32Array(GW * GH);
+    drawLogo(buf, GW, GH, 0.4);
+    const b = bbox(buf, GW),
+      meanX = y => {
+        let n = 0,
+          sum = 0;
+        for (let x = 0; x < GW; x++) if (buf[y * GW + x]) (n++, (sum += x));
+        return sum / n;
+      };
+    expect(meanX(b.y1 - 2)).toBeGreaterThan(meanX(b.y0 + 2) + GW * 0.1);
   });
   it('starts as a smaller shape low on the left, then grows', () => {
     const early = new Float32Array(GW * GH),

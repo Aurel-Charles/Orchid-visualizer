@@ -5,7 +5,7 @@ import { GLYPH_H, ADVANCE, glyphsOf, pixelWidth } from '../text/pixelFont.js';
 
 // Timeline in seconds: dark, the keys forming, the logo held. Then the screen goes dark again.
 // (Timed on a video of Orchid starting up.)
-export const BOOT = { dark: 0.4, form: 0.75, hold: 1.5 };
+export const BOOT = { dark: 0.4, form: 0.8, hold: 1.5 };
 export const BOOT_END = BOOT.dark + BOOT.form + BOOT.hold;
 
 export function bootPhase(t) {
@@ -15,115 +15,44 @@ export function bootPhase(t) {
   return { phase: 'done', p: 1 };
 }
 
-// The finished logo, measured on the video: its height and centre as parts of the screen's height, its width
-// as a part of its height
-export const LOGO = { h: 0.46, w: 1.02, cy: 0.53 };
-
-// The logo in its own pixels (lx across, ly up from its bottom left corner, W wide, H high): three white keys
-// with thin gaps (at 38% and 64% of the width), a black key over the top of the first gap, rounded corners
+// The logo in its own pixels (lx across, ly up from its bottom left corner, W wide, H high):
+// three white keys, thin gaps between them, a black key over the left gap, rounded outer corners
 function inLogo(lx, ly, W, H) {
   if (lx < 0 || ly < 0 || lx >= W || ly >= H) return false;
-  const r = H * 0.1,
+  const r = H * 0.08,
     cx = Math.min(lx, W - lx),
     cy = Math.min(ly, H - ly);
   if (cx < r && cy < r && (r - cx) ** 2 + (r - cy) ** 2 > r * r) return false;
-  const gap = Math.max(1, W * 0.022);
-  for (const k of [KEYS[1], KEYS[2]]) if (lx > W * k - gap && lx < W * k) return false;
-  if (lx > W * 0.24 && lx < W * KEYS[1] && ly > H * 0.55) return false; // the black key
+  const gap = Math.max(1, W * 0.04) / 2;
+  for (const k of [W / 3, (2 * W) / 3]) if (Math.abs(lx - k) < gap) return false;
+  if (Math.abs(lx - W / 3) < W * 0.085 && ly > H * 0.42) return false; // the black key
   return true;
 }
 
-// Distances of the nearest logo point, per screen pixel: one buffer, reused while the size stays the same
-let nearBuf = new Float32Array(0);
-function nearBuffer(n) {
-  if (nearBuf.length !== n) nearBuf = new Float32Array(n);
-  return nearBuf.fill(Infinity);
-}
+// How the strips move, as parts of the animation: each one slides for SLIDE, the top one starting LAG after the
+// bottom one
+const SLIDE = 0.55,
+  LAG = 1 - SLIDE;
 
-// Where each key starts, as parts of the logo's width (the thin gaps end there), and how much more or less
-// than the logo each key leans while it stands up
-const KEYS = [0, 0.38, 0.64, 1];
-const FAN = [1.18, 1, 0.82];
-
-const clamp01 = x => Math.min(1, Math.max(0, x));
-const smooth = (a, b, x) => {
-  const t = clamp01((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-// A value read off the video at a few moments (progress → value), straight lines in between
-function track(keys, p) {
-  for (let i = 1; i < keys.length; i++)
-    if (p <= keys[i][0]) {
-      const [p0, v0] = keys[i - 1],
-        [p1, v1] = keys[i];
-      return v0 + ((v1 - v0) * (p - p0)) / (p1 - p0);
-    }
-  return keys[keys.length - 1][1];
-}
-// How far the top of the keys leans to the left (degrees), along the animation
-const TOP_LEAN = [
-  [0, 90],
-  [0.12, 76],
-  [0.23, 66],
-  [0.35, 58],
-  [0.47, 58],
-  [0.59, 48],
-  [0.7, 25],
-  [0.82, 10],
-  [0.94, 3],
-  [1, 0],
-];
-
-// The logo at progress p (0 → 1), as Orchid draws it. The keys come in lying down to the left, fanned and
-// squeezed together at their bottom; their bottom stands up first and opens out to its place, then the tops
-// follow, bent like a fan. The thin gaps between the keys break into dots while the keys are slanted.
+// The logo at progress p (0 → 1), as Orchid draws it: cut into thin horizontal strips that slide in from the
+// left to their place, each a little after the one below it. The bottom settles first while the top still
+// trails to the left, so the logo looks bent; the steps between the strips break the thin gaps into dots.
 export function drawLogo(buf, GW, GH, p) {
-  p = clamp01(p);
-  const H = Math.round(GH * LOGO.h),
-    W = Math.round(H * LOGO.w),
+  const H = Math.round(GH * 0.42),
+    W = Math.round(H * 0.95),
     left = Math.round((GW - W) / 2),
-    base = Math.round(GH * LOGO.cy + H / 2), // the bottom of the logo: it stays on this line
-    top = (track(TOP_LEAN, p) * Math.PI) / 180,
-    bottom = top * (1 - smooth(0.3, 0.47, p)), // the bottom straightens early
-    open = smooth(0.08, 0.62, p), // the fan opens out
-    len = H * (0.9 + 0.1 * smooth(0, 0.3, p)),
-    x0 = GW * 0.47 + (left - GW * 0.47) * smooth(0, 0.62, p); // bottom left corner: in from the middle
-  // Each key leans from its own bottom, the left one more and the right one less: their tops fan out while
-  // they stand up. Each screen pixel takes the logo point that lands nearest its centre, on or off (like
-  // Orchid: where the fan squeezes the thin gaps below a pixel, they break into dots).
-  const steps = H * 3,
-    near = nearBuffer(GW * GH),
-    squeeze = v => (0.05 + 0.3 * v) * (1 - open) + open; // how much of its width the logo has, at height v
-  for (let key = 0; key < 3; key++) {
-    const from = KEYS[key] * W,
-      to = KEYS[key + 1] * W,
-      fan = 1 + (FAN[key] - 1) * smooth(0.25, 0.45, p); // the tops fan out only once the keys stand up
-    // the logo's left edge as this key leans it, from the bottom up; the key's points are across from it
-    let x = x0,
-      y = 0;
-    for (let i = 0; i < steps; i++) {
-      const v = (i + 0.5) / steps,
-        ly = v * H,
-        a = (bottom + (top - bottom) * v ** 1.3) * fan,
-        c = Math.cos(a),
-        s = Math.sin(a),
-        sq = squeeze(v);
-      for (let lx = from + 0.15; lx < to; lx += 0.35) {
-        const d = lx * sq,
-          fx = x + d * c,
-          fy = base - (y + d * s),
-          X = Math.floor(fx),
-          Y = Math.floor(fy);
-        if (X < 0 || X >= GW || Y < 0 || Y >= GH) continue;
-        const k = Y * GW + X,
-          dist = (fx - X - 0.5) ** 2 + (fy - Y - 0.5) ** 2;
-        if (dist < near[k]) {
-          near[k] = dist;
-          buf[k] = inLogo(lx, ly, W, H) ? 1 : 0;
-        }
-      }
-      x -= (Math.sin(a) * len) / steps;
-      y += (Math.cos(a) * len) / steps;
+    top = Math.round((GH - H) / 2),
+    band = Math.max(1, Math.round(GH / 96)); // a strip: one Orchid pixel high, whatever the Pixels size
+  for (let row = 0; row < H; row++) {
+    const ly = H - 1 - row + 0.5, // up from the bottom of the logo
+      strip = Math.floor((H - 1 - row) / band) * band, // the strip's bottom row, counted from the bottom
+      q = Math.min(1, Math.max(0, (p - (strip / H) * LAG) / SLIDE)),
+      shift = Math.round((1 - (1 - q) ** 3) * (left + W) - (left + W)), // from just off the left edge, slowing down
+      y = top + row;
+    if (y < 0 || y >= GH) continue;
+    for (let col = 0; col < W; col++) {
+      const x = left + col + shift;
+      if (x >= 0 && x < GW && inLogo(col + 0.5, ly, W, H)) buf[y * GW + x] = 1;
     }
   }
 }
