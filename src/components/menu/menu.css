@@ -606,3 +606,31 @@
   outline: none;
   border-color: var(--green);
 }
+
+/* About */
+.about-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.about-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  text-decoration: none;
+  text-transform: none;
+}
+.about-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.about-link svg {
+  flex-shrink: 0;
+}
+.about-small {
+  margin-top: 10px;
+  font-size: 11px;
+}

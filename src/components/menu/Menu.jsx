@@ -9,6 +9,7 @@ import BackgroundSection from './BackgroundSection.jsx';
 import CctvSection from './CctvSection.jsx';
 import KeyboardSection from './KeyboardSection.jsx';
 import MidiSection from './MidiSection.jsx';
+import AboutSection from './AboutSection.jsx';
 import MenuFooter from './MenuFooter.jsx';
 import './menu.css';
 
@@ -40,6 +41,7 @@ export default function Menu({ onClose, aligning, setAligning }) {
       <CctvSection />
       <KeyboardSection />
       <MidiSection />
+      <AboutSection />
       <MenuFooter />
     </aside>
   );
