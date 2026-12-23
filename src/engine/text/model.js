@@ -83,3 +83,10 @@ export const editPatch = ({ text, display, speed, font, timing, reverse }) => ({
   timing,
   reverse,
 });
+
+// The text a browser with nothing saved starts with: one scrolling line, so the rotation has a text to show
+export const DEFAULT_TEXTS = addText([], "Let's ABCDEFG", { display: 'scroll' });
+
+// The texts to start with, from what was saved: the saved list (even empty: a deleted default stays deleted),
+// or the default text when nothing was saved yet
+export const initialTexts = saved => (saved && 'texts' in saved ? loadTexts(saved.texts) : DEFAULT_TEXTS);

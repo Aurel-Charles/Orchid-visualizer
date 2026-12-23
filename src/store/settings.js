@@ -7,7 +7,7 @@
 //   setFold('midi', false)        → fold a menu section
 import { createStore } from './createStore.js';
 import { CCTV_DEFAULT, migrateCctv } from './cctv.js';
-import { loadTexts } from '../engine/text/model.js';
+import { DEFAULT_TEXTS, initialTexts } from '../engine/text/model.js';
 
 // Same key as the single-file page (orchid-pixel-screen.html): opened from the same place, it finds your settings.
 const KEY = 'orchid-pixel-screen';
@@ -20,7 +20,7 @@ export const settings = {
   thr: 0, // Contrast of the clips (−30…30)
   mirror: true, // webcam seen like a mirror
   motifOff: [], // motifs you unticked
-  texts: [], // your Bliss texts: { id, text, on, display, speed, font, timing } (see engine/text/model.js)
+  texts: DEFAULT_TEXTS, // your Bliss texts: { id, text, on, display, speed, font, timing } (see engine/text/model.js)
   textTempo: 'orchid', // texts follow 'orchid' (its MIDI clock, else textBpm) or 'manual' (textBpm)
   textBpm: 120,
   defaultOff: [],
@@ -55,7 +55,7 @@ try {
   if (typeof saved.cctv !== 'object') delete saved.cctv; // old single On/Off setting
   if (saved.cctv && !saved.cctvCurves) saved.cctv = migrateCctv(saved.cctv);
   Object.assign(settings, saved, { cctv: { ...CCTV_DEFAULT, ...(saved.cctv || {}) } });
-  settings.texts = loadTexts(saved.texts); // a broken or old saved list never breaks the page
+  settings.texts = initialTexts(saved); // a broken or old saved list never breaks the page
   // Colour split goes twice as far now: a saved value moves down a bit so the picture stays the same
   if (saved.cctv && saved.cctv.split != null && !saved.splitX2)
     settings.cctv.split = Math.round(saved.cctv.split * Math.SQRT1_2 * 10) / 10;

@@ -1,7 +1,18 @@
 // Bliss texts as saved in the settings: cleaning, adding, editing, removing, loading.
 // Run: npm test
 import { describe, it, expect } from 'vitest';
-import { MAX_TEXT, TEXT_DEFAULTS, cleanText, addText, updateText, removeText, loadTexts, editPatch } from './model.js';
+import {
+  MAX_TEXT,
+  TEXT_DEFAULTS,
+  cleanText,
+  addText,
+  updateText,
+  removeText,
+  loadTexts,
+  editPatch,
+  DEFAULT_TEXTS,
+  initialTexts,
+} from './model.js';
 
 describe('cleanText', () => {
   it('trims and collapses spaces', () => {
@@ -153,5 +164,23 @@ describe('quarter-beat speed and reverse', () => {
 describe('letter by letter display', () => {
   it('is a valid display', () => {
     expect(addText([], 'a', { display: 'letters' })[0].display).toBe('letters');
+  });
+});
+
+describe('the default text', () => {
+  it('is one scrolling text, "Let\'s ABCDEFG"', () => {
+    expect(DEFAULT_TEXTS).toEqual([{ id: 1, text: "Let's ABCDEFG", ...TEXT_DEFAULTS, display: 'scroll' }]);
+  });
+
+  it('is what a browser with nothing saved starts with', () => {
+    expect(initialTexts({})).toEqual(DEFAULT_TEXTS);
+  });
+
+  it('never comes back once the saved list is empty (the text was deleted)', () => {
+    expect(initialTexts({ texts: [] })).toEqual([]);
+  });
+
+  it('gives way to the saved texts', () => {
+    expect(initialTexts({ texts: [{ id: 4, text: 'Hello' }] })).toEqual([{ id: 4, text: 'Hello', ...TEXT_DEFAULTS }]);
   });
 });
