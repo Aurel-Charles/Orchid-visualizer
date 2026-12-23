@@ -10,10 +10,10 @@ the Orchid booting), then tell the person what to do if MIDI isn't working yet.
 ## What gets built
 
 - **Boot animation**, every time the page opens, drawn in pixels on the screen (so theme, noise and tube apply):
-  about 0.4 s dark, then three piano keys appear lying to the left, squeezed into a wedge; their bottoms stand up
-  first and open out to their place, then the tops follow, fanned out and bent; the upright three-key logo
-  (about 0.75 s in all) holds about 1.5 s, then cuts to dark. Timed and traced frame by frame on the video; the
-  thin gaps break into dots while the keys are squeezed, because each screen pixel takes the nearest logo point.
+  about 0.4 s dark, then the three-key logo, cut into thin horizontal strips (one Orchid pixel high), slides in
+  from the left, each strip a little after the one below it: the bottom settles first while the top trails, so
+  it looks bent, and the steps between strips break the thin gaps into dots (about 0.8 s, Aurel's reading of the
+  video). The upright logo holds about 1.5 s, then cuts to dark.
   Any note (Orchid, computer keyboard, demo) ends it at once.
 - **MIDI hints**, in the 5×7 pixel font, centred, only while the screen has nothing else to show:
 
