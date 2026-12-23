@@ -47,8 +47,11 @@
   font-weight: 400;
 }
 .sec {
-  padding: 20px 24px;
+  padding: 0 24px 20px;
   border-bottom: 1px solid var(--line);
+}
+.sec.closed {
+  padding-bottom: 0;
 }
 .sec > .body {
   display: flex;
@@ -58,23 +61,46 @@
 .sec.closed > .body {
   display: none;
 }
+/* Section titles: a band across the menu, white caps with a green square (grey when folded), and it stays at
+   the top of the menu while its section scrolls under it */
 .sech {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  background: transparent;
+  width: calc(100% + 48px);
+  margin: 0 -24px 16px;
+  padding: 14px 24px;
+  background: #151515;
   border: 0;
-  padding: 0;
-  color: var(--mute);
-  font: 500 11px var(--mono);
-  letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--line2);
+  color: var(--fg);
+  font: 600 12px var(--mono);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   text-align: left;
-  margin-bottom: 14px;
+}
+button.sech:hover {
+  background: #1a1a1a;
+}
+.sech > span::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  vertical-align: 2px;
+  background: var(--green);
 }
 .sec.closed .sech {
   margin-bottom: 0;
+  border-bottom-color: transparent;
+  color: var(--dim);
+}
+.sec.closed .sech > span::before {
+  background: var(--line2);
 }
 .sech svg {
   transition: transform 0.2s;
