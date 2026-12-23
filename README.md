@@ -161,7 +161,8 @@ src/
     Corner.jsx                the MIDI light and the menu button
     background/               the background (colour, video, photo) and its storage (IndexedDB)
     menu/                     the settings panel, one file per section (TextSection.jsx: the texts and the
-                              tempo), plus shared controls
+                              tempo; AboutSection.jsx: what the page is and the GitHub link), plus shared
+                              controls. Icons: Lucide (lucide-react), and Simple Icons for the GitHub mark
 
   hooks/useShortcuts.js       keyboard shortcuts, keys → piano, drag and drop
   styles/                     fonts (Geist, self-hosted) and base styles
