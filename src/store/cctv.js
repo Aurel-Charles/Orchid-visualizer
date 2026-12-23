@@ -56,7 +56,6 @@ export const CCTV_DEFAULT = migrateCctv({
   ragged: 8,
   steps: 0,
   bright: 30,
-  wave: 8,
   skew: 0,
   glitch: 15,
   glitchPx: 6,
@@ -77,6 +76,7 @@ export const CCTV_DEFAULT = migrateCctv({
 // added 2026-12-17, already in slider units: same look as before (1.5 waves, 0.27 per second; full curve, filled frame)
 Object.assign(CCTV_DEFAULT, { curveX: 100, curveY: 100, overscan: 100, waveCount: 51.7, waveSpeed: 51.9 });
 CCTV_DEFAULT.split = Math.round(CCTV_DEFAULT.split * Math.SQRT1_2 * 10) / 10; // Colour split range doubled (2026-12-17)
+CCTV_DEFAULT.wave = 7.5; // Screen wave, in slider units: a gentle sway (2026-12-23; was 28.3)
 
 // The menu: [key, label, min, max, tooltip], or [group title, null]
 export const CCTV_ROWS = [

@@ -50,3 +50,9 @@ describe('defaults and menu', () => {
     expect(fmtCctv('tear', 12.5)).toBe('12.5');
   });
 });
+
+describe('defaults', () => {
+  it('starts Screen wave at 7.5', () => {
+    expect(CCTV_DEFAULT.wave).toBe(7.5);
+  });
+});
